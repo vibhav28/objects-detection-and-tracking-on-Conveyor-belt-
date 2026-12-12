@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belt Speed Methods</title>
+<meta name="claude:search" content="Task 4 of a conveyor belt monitoring project: a teaching page on measuring belt speed independently of the objects on it. It compares Lucas-Kanade, Farneback and phase correlation using a real OpenCV experiment on synthetic belts (textured, faint, plain, taped), explains why a plain belt makes trackers falsely read 'stopped', and sets out masking, confidence gates, ArUco markers and the pixel-to-metre conversion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, same factory notebook as Tasks 1-3
+   IDEA a test rig: pick the belt surface, watch each method's reading vs the truth
+   PICTURE animated belt strip whose surface changes, readings board beside it
+   COLOUR white / near-black, safety yellow, kraft cartons, pass green, reject red-orange
+   TYPE Barlow Condensed + Barlow
+   LAYOUT finding on top, rig band, recipe steps, units calculator + textureless options, quiz */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eef0f2);--mut:light-dark(#555d66,#9ba4ad);--line:light-dark(#e2e5e8,#2b3036);--panel:light-dark(#f5f6f7,#1a1d20);--y:#ffc400;--ok:light-dark(#11804f,#3fd39a);--bad:light-dark(#d9461f,#ff7a52);--hold:light-dark(#7a6a00,#ffd84d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:12px}h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.step{display:inline-block;background:var(--y);color:#15171a;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:18px;margin-top:14px}
+.stamp{border:3px solid var(--ok);border-radius:10px;padding:16px 18px}
+.stamp b{display:block;font-family:"Barlow Condensed";font-size:26px;line-height:1.1;color:var(--ok);margin-bottom:6px}
+.stamp p{margin:0;font-size:15.5px}
+.rig{background:light-dark(#eceef0,#0c0d0f)}
+.riggrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+canvas{display:block;width:100%;height:220px;border-radius:10px;background:#2b2e33}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{font:500 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab{font-size:14px;color:var(--mut);margin-top:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.board{background:var(--bg);border-radius:10px;padding:6px 14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 5.2em 6.6em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row b{font-weight:600;display:block;line-height:1.25}.row small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.pill{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:10px;text-align:center;white-space:nowrap}
+.pill.k{background:light-dark(#e3f5ea,#143322);color:var(--ok)}.pill.x{background:light-dark(#fbe4de,#3a1d17);color:var(--bad)}.pill.o{background:light-dark(#eceef0,#24282c);color:var(--mut)}
+.out{margin-top:12px;border-radius:10px;padding:14px 16px;background:var(--ink);color:var(--bg)}
+.out span{font-size:13.5px;opacity:.75;display:block}
+.out b{font-family:"Barlow Condensed";font-size:clamp(28px,3.4vw,38px);line-height:1.1;display:block}
+.out p{margin:4px 0 0;font-size:14.5px;opacity:.85}
+.recipe{counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px}
+.rs{border-top:4px solid var(--y);padding-top:10px}
+.rs h3::before{counter-increment:s;content:counter(s) ". ";color:var(--mut)}
+.rs p{font-size:15.5px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.ctl{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.ctl label{font-size:15.5px}.ctl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--y);height:44px}
+.calcout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.calcout div{background:var(--bg);border-radius:8px;padding:10px 12px}
+.calcout b{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.calcout span{font-size:13.5px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.small{font-size:14px;color:var(--mut)}
+.q{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.q p{font-weight:600}.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q button{font:500 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.q button.ok{background:#2e9e57;color:#fff;border-color:#2e9e57}.q button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fb{margin-top:10px;font-size:15.5px;color:var(--mut);min-height:1.4em}
+.next{background:var(--ink);color:var(--bg)}.next .small{color:#b9c0c7}
+@media(max-width:860px){.top,.riggrid,.two{grid-template-columns:minmax(0,1fr)}.recipe{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.ctl{grid-template-columns:minmax(0,1fr) 5.5em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:minmax(0,1fr) 4.6em 6em}}
+@media(prefers-reduced-motion:reduce){canvas{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <span class="step">Task 4 of 7: measuring belt speed on its own</span>
+   <h1>The real danger isn't a slightly wrong belt speed. It's a confident "0 m/s" from a plain belt that's actually running.</h1>
+   <p class="lede">To measure the belt itself, we track the <b>belt surface</b>, never the cartons, which can slip. I ran Lucas-Kanade, Farneback and phase correlation through real OpenCV 4.13 on synthetic belt footage. On a well-textured belt they're accurate to within 1%. On a plain belt, Lucas-Kanade reported "stopped" while the belt ran at 0.5 m/s. So the system needs a <b>confidence check</b> that says "no reading" instead, plus a cheap fix: give the belt something to see.</p>
+  </div>
+  <div class="stamp">
+   <b>Decision: Lucas-Kanade plus phase correlation on exposed belt, each confidence-gated</b>
+   <p>Lucas-Kanade (named in the brief) runs on belt pixels with the cartons masked out generously. Phase correlation runs on a carton-free strip at the belt's edge. A reading counts only if it passes its confidence check. If neither passes, the system shows <b>NO READING</b>, never 0. ArUco markers on the belt edge give the scale and an independent check.</p>
+  </div>
+ </div>
+</header>
+
+<section class="band rig">
+ <div class="wrap riggrid">
+  <div>
+   <h2>Test rig: choose the belt, see what each method reads</h2>
+   <canvas id="cv" role="img" aria-label="Animated belt with the selected surface and cartons sliding slower than the belt"></canvas>
+   <div class="lab">Belt surface</div>
+   <div class="chips" id="surf"></div>
+   <div class="lab">Cartons on the belt (slipping at 80% of belt speed)</div>
+   <div class="chips" id="objs"></div>
+   <p class="small" style="margin-top:10px">True belt speed is 0.5 m/s at 15 fps and 2 mm per pixel, which is 16.7 px per frame. Each number is the median over 39 frame pairs from the experiment. These are real OpenCV outputs, but the footage is synthetic: perfectly flat, no blur, no lighting changes.</p>
+  </div>
+  <div>
+   <div class="board" id="board"></div>
+   <div class="out" id="out"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>What the rig teaches, in five rules</h2>
+  <div class="recipe">
+   <div class="rs"><h3>Flatten the view first</h3><p>A homography (four belt points with known real positions) turns the camera view into a top-down map. Then 1 px is the same distance everywhere on the belt, and pixels convert to metres with one number.</p></div>
+   <div class="rs"><h3>Mask cartons generously</h3><p>Stretch each YOLO mask by the tracker's half-window plus the largest motion per frame (here 10 + 17 px). With the narrow mask, taped-belt Lucas-Kanade read −22% unmasked versus −2% masked. Carton edges are the strongest corners in the frame, so they quietly take over.</p></div>
+   <div class="rs"><h3>Corners for LK, stripes for phase</h3><p>Lucas-Kanade needs corners. Stripes across the belt have straight edges and no corners, so LK ignored the tape and read "stopped". Phase correlation sees a strip as a whole pattern and read the taped belt within 0.5%.</p></div>
+   <div class="rs"><h3>Gate on confidence, not on hope</h3><p>Lucas-Kanade is trusted only if the tracked points agree (median absolute spread ≤ 0.2 px; on good texture it was 0.03 px, on a plain belt 0.7–1.0 px). Phase correlation is trusted only if its peak response is ≥ 0.3. Both thresholds are starting points to tune on real clips.</p></div>
+   <div class="rs"><h3>Smooth over time, not over doubt</h3><p>Report a rolling median over about 1 second of accepted readings. If nothing has been accepted for 2 seconds, show "no reading". Holding an old value would hide a stopped belt.</p></div>
+   <div class="rs"><h3>Never borrow from the cartons</h3><p>Carton speed can stand in for belt speed only as a separately labelled <i>estimate</i>, and the gap between the two is itself a useful alarm: it means items are slipping.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap two">
+  <div>
+   <h2>From pixels to m/s</h2>
+   <p>speed = pixels moved per frame × metres per pixel × frames per second. A small pixel error multiplies fast, which is why sub-pixel methods matter.</p>
+   <div class="ctl"><label for="s">Scale</label><input type="range" id="s" min="0.5" max="6" step="0.1" value="2"><output id="so"></output></div>
+   <div class="ctl"><label for="f">Camera FPS</label><input type="range" id="f" min="5" max="60" step="1" value="15"><output id="fo"></output></div>
+   <div class="ctl"><label for="p">Pixel error</label><input type="range" id="p" min="0.05" max="2" step="0.05" value="0.25"><output id="po"></output></div>
+   <div class="calcout"><div><b id="c1"></b><span>speed error from that pixel error</span></div><div><b id="c2"></b><span>as % of a 0.5 m/s belt</span></div></div>
+   <p class="small" style="margin-top:10px">ArUco markers of known printed size give the scale (mm per pixel) directly, and later a check: two marker sightings a known distance apart, divided by the time between them.</p>
+  </div>
+  <div>
+   <h2>If the belt is truly plain</h2>
+   <p>No camera method can measure the motion of a surface it can't see. In order of preference:</p>
+   <div class="scroll"><table>
+    <thead><tr><th>Option</th><th>Cost</th><th>Catch</th></tr></thead>
+    <tbody>
+     <tr><td><b>Pattern tape on the belt edge</b> (stripes for phase correlation, dots or checker for LK)</td><td>A roll of tape</td><td>Needs permission to mark the belt; wears off</td></tr>
+     <tr><td><b>ArUco markers every ~30 cm</b> on the edge</td><td>Printed labels</td><td>Gives speed only when a marker is in view; best for scale and checks</td></tr>
+     <tr><td><b>Use existing features</b>: belt joint, lacing, cleats, edge wear</td><td>Free</td><td>Few and far apart, so only a periodic reading</td></tr>
+     <tr><td><b>Rotary encoder on a pulley</b></td><td>Hardware</td><td>Not vision, but the industry standard; out of scope for this demo</td></tr>
+    </tbody>
+   </table></div>
+   <p class="small" style="margin-top:8px">For the assignment demo, we'll film a belt with visible texture and put tape and ArUco markers on the edge, then show the "plain belt → NO READING" case as a feature.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0;padding-bottom:0">
+ <div class="wrap" style="padding-top:clamp(28px,4vw,56px)">
+  <h2>Method notes</h2>
+  <div class="scroll"><table>
+   <thead><tr><th>Method</th><th>OpenCV call (checked in 4.13)</th><th>Verdict</th></tr></thead>
+   <tbody>
+    <tr><td><b>Lucas-Kanade (sparse)</b></td><td><code>goodFeaturesToTrack</code> + <code>calcOpticalFlowPyrLK</code>, forward-backward check</td><td>Primary on textured belts. 0.1% error, 0.03 px spread</td></tr>
+    <tr><td><b>Phase correlation</b></td><td><code>phaseCorrelate</code> with <code>createHanningWindow</code></td><td>Partner method on a carton-free strip. Handles stripes and faint texture, and gives a confidence value for free</td></tr>
+    <tr><td><b>Farneback (dense)</b></td><td><code>calcOpticalFlowFarneback</code></td><td>Failed at 16.7 px/frame with the settings I tried (read under 0.05 m/s on the empty textured belt, and −2.5% only once cartons added large shapes). Not tuned further, and much heavier. Dropped.</td></tr>
+    <tr><td><b>ArUco markers</b></td><td><code>aruco.ArucoDetector(...).detectMarkers</code> (newer API)</td><td>Scale, calibration and independent checks; not a continuous reading</td></tr>
+   </tbody>
+  </table></div>
+  <p class="small" style="margin-top:8px">The experiment scripts and raw results are in <code>conveyor-monitoring/experiments/belt_speed_synthetic/</code>. While building it, I found a bug in my own measuring code: a median taken across x and y together halved every reading. I fixed it before recording any numbers on this page.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap"><h2>Check yourself</h2><div id="quiz"></div></div>
+</section>
+
+<section class="band next">
+ <div class="wrap">
+  <h2>Next, after your OK: Task 5, the final tech stack</h2>
+  <p>We'll lock every piece on one page: YOLO26s-seg, the tracker config, this belt-speed pipeline, homography calibration, SQLite and CSV storage, the Streamlit dashboard, Python and library versions for an Apple M4, and the folder and config layout.</p>
+  <p class="small">Everything on this page was measured on synthetic footage only. Real-clip testing is Phase 3, and none of the pipeline has been built yet.</p>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// medians over 39 frame pairs; error % vs true speed; from results.json (narrow mask, Farneback, whole-frame phase) and fixes.json (wide-mask LK + spread, margin phase + response)
+const R={
+ textured:{t:'Textured',x:{1:{nar:-0.1,un:-0.2,fb:-2.5,ph:-17.5,lk:-0.1,mad:0.03,bp:-0.6,r:1.202},0:{nar:-0.1,un:-0.1,fb:-91.1,ph:-0.5,lk:-0.1,mad:0.03,bp:-0.5,r:1.192}}},
+ faint:{t:'Faint texture',x:{1:{nar:-14.8,un:-22.1,fb:-100,ph:-21.9,lk:-13.1,mad:1.0,bp:-3.3,r:0.123},0:{nar:-100.4,un:-100.4,fb:-100,ph:1.0,lk:-100.4,mad:0.86,bp:-10.2,r:0.183}}},
+ plain:{t:'Plain',x:{1:{nar:-22.1,un:-22.1,fb:-100,ph:-22.0,lk:-21.3,mad:0.72,bp:-102.2,r:0.173},0:{nar:-100.2,un:-100.2,fb:-100,ph:-105.6,lk:-100.2,mad:0.74,bp:-92.8,r:0.142}}},
+ tape:{t:'Plain + tape stripes',x:{1:{nar:-1.9,un:-22.1,fb:-100,ph:-21.2,lk:-2.6,mad:0.88,bp:0.5,r:0.746},0:{nar:-100,un:-100,fb:-100,ph:0.9,lk:-100,mad:0.72,bp:0.5,r:0.751}}}};
+let S='textured',O=1;
+const chips=(el,opts,get,set)=>{el.innerHTML=opts.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join('');
+ const sync=()=>el.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k==String(get()))));
+ el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.k);sync();render()});sync()};
+chips($('surf'),Object.entries(R).map(([k,v])=>[k,v.t]),()=>S,k=>S=k);
+chips($('objs'),[['1','Cartons present'],['0','Empty belt']],()=>O,k=>O=+k);
+const ms=e=>(0.5*(1+e/100)).toFixed(2)+' m/s';
+const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+const accuracy=e=>Math.abs(e)<=3?pill('k','accurate'):e<=-90?pill('x','reads stopped'):pill('x','wrong');
+function render(){
+ const d=R[S].x[O],lkOK=d.mad<=0.2,bpOK=d.r>=0.3;
+ const rows=[
+  ['Lucas-Kanade, no mask','tracks every corner, cartons included',d.un,accuracy(d.un)],
+  ['Lucas-Kanade, narrow mask','mask stretched 7 px',d.nar,accuracy(d.nar)],
+  ['Farneback, narrow mask','dense flow, median of belt pixels',d.fb,accuracy(d.fb)],
+  ['Phase correlation, whole frame','cartons can\'t be masked',d.ph,accuracy(d.ph)],
+  ['Lucas-Kanade, wide mask','spread '+d.mad.toFixed(2)+' px, needs ≤ 0.20',d.lk,lkOK?pill('k','accepted'):pill('o','rejected')],
+  ['Phase correlation, belt-edge strip','response '+d.r.toFixed(2)+', needs ≥ 0.30',d.bp,bpOK?pill('k','accepted'):pill('o','rejected')]];
+ $('board').innerHTML=rows.map(([a,b,e,p])=>`<div class="row"><div><b>${a}</b><small>${b}</small></div><span class="v">${ms(e)}</span>${p}</div>`).join('');
+ const acc=[lkOK&&d.lk,bpOK&&d.bp].filter(v=>v!==false);
+ const out=$('out');
+ if(acc.length){const e=acc.reduce((a,b)=>a+b,0)/acc.length;out.style.background='';out.innerHTML=`<span>System output (average of accepted readings)</span><b>${ms(e)}</b><p>${acc.length===2?'Both methods agree':'One method passed its check'}; error ${e>0?'+':''}${e.toFixed(1)}% against the true 0.50 m/s.</p>`}
+ else{out.style.background='var(--bad)';out.innerHTML=`<span>System output</span><b>NO READING: belt texture too weak</b><p>Both checks failed, so nothing is reported. A naive tracker here would show ${ms(d.un)}${d.un<=-90?', a belt that looks stopped but is running':''}.</p>`}
+ if(S==='faint')out.innerHTML+=`<p style="margin-top:6px;opacity:.75">Note: the belt-edge strip was close here (${d.bp}%), but its response was below 0.3. The gate is cautious, and the 0.3 threshold gets tuned on real clips.</p>`;
+}
+// animated belt
+const cv=$('cv'),cx=cv.getContext('2d');let off=0,last=0,noise=null;
+const rmq=matchMedia('(prefers-reduced-motion: reduce)');
+function makeNoise(){const n=document.createElement('canvas');n.width=900;n.height=220;const g=n.getContext('2d'),im=g.createImageData(900,220);
+ for(let i=0;i<im.data.length;i+=4){const v=Math.random();im.data[i]=im.data[i+1]=im.data[i+2]=v*255;im.data[i+3]=255}g.putImageData(im,0,0);return n}
+function frame(ts){const dt=last?Math.min(50,ts-last):16;last=ts;if(!rmq.matches)off+=dt*0.12;
+ const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#3a3d42';cx.fillRect(0,0,W,H);
+ const by=26,bh=H-52;cx.fillStyle='#2a2c30';cx.fillRect(0,by,W,bh);
+ if(!noise)noise=makeNoise();
+ const alpha={textured:.55,faint:.12,plain:.02,tape:.02}[S];
+ cx.save();cx.beginPath();cx.rect(0,by,W,bh);cx.clip();cx.globalAlpha=alpha;cx.globalCompositeOperation='overlay';
+ const nx=off%900;for(let x=-nx;x<W;x+=900)cx.drawImage(noise,x,by,900,bh);
+ cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+ if(S==='tape'){cx.fillStyle='rgba(240,240,240,.85)';const sp=75;for(let x=(off%sp)-sp;x<W;x+=sp)cx.fillRect(x,by,6,bh)}
+ if(O){const sp=150,o2=off*0.8;for(let x=(o2%sp)-sp;x<W;x+=sp){cx.fillStyle='#c8935a';cx.fillRect(x,by+16,96,bh-58);cx.fillStyle='#2b2620';cx.fillRect(x+8,by+24,26,14)}}
+ cx.strokeStyle='#ffc400';cx.setLineDash([6,5]);cx.lineWidth=2;cx.strokeRect(1,H-26-22,W-2,22);cx.setLineDash([]);
+ cx.restore();cx.fillStyle='#ffc400';cx.font='600 13px Barlow,sans-serif';cx.fillText('belt-edge strip (phase correlation)',8,H-8);
+ cx.fillStyle='#cfd6dc';cx.fillText('belt 0.50 m/s →',8,18);
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// units calculator
+const calc=()=>{const s=+$('s').value,f=+$('f').value,p=+$('p').value,e=p*s/1000*f;
+ $('so').textContent=s.toFixed(1)+' mm/px';$('fo').textContent=f+' fps';$('po').textContent=p.toFixed(2)+' px';
+ $('c1').textContent='±'+e.toFixed(3)+' m/s';$('c2').textContent='±'+(e/0.5*100).toFixed(1)+'%'};
+['s','f','p'].forEach(k=>$(k).addEventListener('input',calc));calc();
+const Q=[
+{q:"On a plain, featureless belt, what did Lucas-Kanade report while the belt ran at 0.5 m/s?",o:["About 0.5 m/s","About 0 m/s, i.e. 'stopped'","An error message"],a:1,w:"It tracked sensor noise, which doesn't move with the belt, so the median motion was ≈ 0. No error was raised. That's why the system needs a confidence check (here the spread of the tracked points) and a 'NO READING' state."},
+{q:"Why stretch the carton mask by about 27 px instead of using the mask as-is?",o:["To save compute","LK compares a 21×21 window, and cartons move up to 17 px per frame, so points near a carton's edge still 'see' the carton","YOLO masks are always too small"],a:1,w:"A point just outside the mask has a tracking window that reaches over the carton's strong edges. Stretch by at least half the window plus the largest motion per frame."},
+{q:"You put tape stripes across a plain belt. Which method benefits?",o:["Lucas-Kanade, because stripes have strong corners","Phase correlation, because it reads the stripe pattern as a whole","Neither"],a:1,w:"Straight stripes have edges but no corners, so corner detectors skip them. In the experiment, phase correlation on the strip read the taped belt within 0.5%. For LK, use dots or a checker pattern instead."}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button id="q${i}o${j}" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,x=Q[i];b.parentElement.querySelectorAll('button').forEach(t=>t.classList.remove('ok','bad'));b.classList.add(j===x.a?'ok':'bad');$('fb'+i).textContent=(j===x.a?'Right. ':'Not quite. ')+x.w;});
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+# Demo video (tools/make_demo.py). Clips are the worker's own annotated output:
+#   .venv/bin/python -m conveyor.run --source <clip> --calibration <calib> --pace fast --save-video runs/demo/<name>.mp4
+# Dashboard stills come from tools/snap_dashboard.py during a live run against tools/sim_camera.py.
+# Captions: [seconds into the segment, headline, second line].
+segments:
+  - card: Conveyor belt monitoring
+    kicker: DEMO
+    lines:
+      - "A camera watches a belt. The system reports, live:"
+      - "  1. how many objects have passed"
+      - "  2. the speed of each object"
+      - "  3. the speed of the belt itself"
+    dur: 7
+
+  - card: How it was tested
+    lines:
+      - "Simulated belts, rendered with exact ground truth:"
+      - "  touching cartons, speed changes, stops, light changes, slip"
+      - "Three real conveyor clips, counted and measured by hand"
+      - "A simulated IP camera that drops out, for the live path"
+      - "Everything below is the system's own output."
+    dur: 8
+
+  - video: runs/demo/s04_fast_touching_light.mp4
+    start: 4
+    dur: 22
+    captions:
+      - [0, "Touching cartons on a fast belt (0.8 m/s)", "Green box: counted once its base crosses the yellow line"]
+      - [6, "Each carton gets a speed once it has 1 s of clean readings", "The camera-facing bottom edge is measured, so box height doesn't matter"]
+      - [10, "A light switches off: the scene goes 45% darker", "Count and belt speed carry on"]
+      - [16, "This clip: 37 of 38 counted, no double counts", "Belt speed: every reading within ±5%"]
+
+  - video: runs/demo/s05_speed_changes.mp4
+    start: 13
+    dur: 13
+    captions:
+      - [0, "The belt slows down...", "Belt speed comes from the belt surface alone, cartons masked out"]
+      - [4, "...stops for 3 seconds...", "It reads 0 only when the belt really stops"]
+      - [8, "...and starts again", "The 1-second median lags about 0.4 s behind the restart"]
+
+  - video: runs/demo/s06_slip.mp4
+    start: 2
+    dur: 8
+    captions:
+      - [0, "Cartons slipping: they move at 85% of the belt's speed", "Belt 0.60 m/s, cartons 0.51 m/s: measured separately, both right"]
+
+  - video: runs/demo/s07_plain_belt.mp4
+    start: 2
+    dur: 8
+    captions:
+      - [0, "A plain belt with no texture to track", "Belt speed says NO READING instead of a false 0"]
+
+  - video: runs/demo/s08_tilted_two_heights.mp4
+    start: 2
+    dur: 12
+    captions:
+      - [0, "Camera tilted 25°, cartons of two heights", "The recommended mount: 99.8% of carton speeds within ±5%"]
+
+  - image: runs/demo/dash_live.png
+    crop: [340, 90, 1240, 940]     # the main column, without the sidebar
+    dur: 6
+    captions:
+      - [0, "Live dashboard on a camera stream", "Count, both speeds, frames in vs processed, delay; refreshes every second"]
+
+  - image: runs/demo/dash_lost.png
+    crop: [340, 90, 1240, 940]     # the main column, without the sidebar
+    dur: 6
+    captions:
+      - [0, "Cable pulled: the stream goes silent", "Noticed after 5 s; it says plainly that cartons passing now are missed"]
+
+  - image: runs/demo/dash_back.png
+    crop: [340, 90, 1240, 940]     # the main column, without the sidebar
+    dur: 6
+    captions:
+      - [0, "Reconnected on its own, tracking restarted", "30-minute test, 4 faults: 99.5% of visible cartons counted"]
+
+  - video: runs/demo/real_5903898.mp4
+    start: 4
+    dur: 15
+    captions:
+      - [0, "Real footage (free Pexels clip, camera position estimated)", "Belt speed within 6% of a hand measurement"]
+      - [7, "Counted 6 of 9 here, 9 of 21 across three real clips", "Plastic-wrapped and flat parcels are missed: the detector needs real training frames"]
+
+  - card: Results
+    lines:
+      - "Count: within 5% on every simulated test clip"
+      - "Belt speed: 100% of readings within ±5%; never a false 0"
+      - "Carton speed: 96% within ±5%, but only half of cartons get one"
+      - "Live stream: same accuracy, reconnects after outages"
+      - "Real clips: 9 of 21 counted. The weak point is the detector."
+    dur: 10
+
+  - card: What's next
+    lines:
+      - "Film a real belt, label a few hundred frames, retrain the detector"
+      - "Calibrate with the printed markers on the real camera"
+      - "  Every number, including failures: reports/evaluation.md"
+    dur: 6

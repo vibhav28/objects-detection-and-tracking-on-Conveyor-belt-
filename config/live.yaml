@@ -1,0 +1,32 @@
+# Live camera: .venv/bin/python -m conveyor.run --config config/live.yaml
+# Same as default.yaml except the source. For the simulated camera: tools/sim_camera.py (see reports/phase6.md).
+# Detector, tracker and speed thresholds live in the files named below, so each is set in one place.
+source:
+  path: tcp://127.0.0.1:8554    # any stream OpenCV's FFmpeg backend opens: rtsp://user:pass@cam/..., http://..., tcp://...
+  name: simcam                  # used in the run id
+  fps: null                     # null: what the stream reports (a nonsense value falls back to 30)
+  stream:                       # conveyor.source.StreamSource
+    policy: latest              # latest: always process the newest frame, drop the rest (stays near real time)
+                                # all: queue every frame (queue_max), the delay grows if the worker is slower
+    queue_max: 64
+    open_timeout_s: 5           # give up on one connection attempt after this
+    read_timeout_s: 5           # no frame for this long counts as a lost stream (a pulled cable sends nothing)
+    backoff_s: 0.5              # first wait before reconnecting; doubles up to backoff_max_s
+    backoff_max_s: 4             # was 10: in the 30-min test a 10 s cap left the camera unread for 6 s after it came back
+    gap_reset_s: 1.0            # a gap longer than this (or a reconnect) restarts tracking
+    first_frame_timeout_s: 30   # the run fails if the camera gives nothing at all for this long
+calibration: config/calib/synth_tilt25.json     # from tools/calibrate.py, for this camera position
+tracking_config: config/tracking.yaml           # detector weights and confidence, trackers, counter dead-band
+tracker: botsort_tuned
+speed_config: config/speed.yaml                 # carton-speed and belt-speed thresholds (Phase 4)
+count_line:
+  x_m: 0.0                # where the line crosses the belt, metres along the belt (belt coordinates)
+  direction: 1            # +1: cartons move towards +X; -1: towards -X
+storage:
+  dir: runs/stream
+  db: conveyor.db
+  flush_s: 1.0            # commit to SQLite (and update the heartbeat) this often
+  belt_log_s: 0.5         # one belt_speed row per this many seconds of video
+  frame_every_s: 0.5      # replace the latest annotated frame this often
+  jpeg_quality: 80
+  export_s: 10            # rewrite the CSV exports this often (and at the end)

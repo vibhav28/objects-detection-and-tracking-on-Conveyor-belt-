@@ -1,0 +1,37 @@
+{
+ "clip": "generated 1280x720, 150 frames, imgsz 640, BoT-SORT config/botsort.yaml",
+ "results": {
+  "yolo26s-seg_mps": {
+   "fps_runs": [
+    42.6,
+    43.4,
+    43.4
+   ],
+   "fps_median": 43.4
+  },
+  "yolo26s-seg_cpu": {
+   "fps_runs": [
+    19.7,
+    19.9,
+    19.9
+   ],
+   "fps_median": 19.9
+  },
+  "yolo11s-seg_mps": {
+   "fps_runs": [
+    45.8,
+    45.4,
+    45.4
+   ],
+   "fps_median": 45.4
+  },
+  "yolo11s-seg_cpu": {
+   "fps_runs": [
+    20.9,
+    21.0,
+    20.1
+   ],
+   "fps_median": 20.9
+  }
+ }
+}

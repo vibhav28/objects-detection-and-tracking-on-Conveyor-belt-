@@ -1,0 +1,78 @@
+{
+ "run": "y26_boc",
+ "weights": "/Users/vibhavthakur/College/coding/internship assignment/conveyor-monitoring/runs/phase2/y26_boc/weights/best.pt",
+ "conf": 0.25,
+ "test_map": {
+  "box_map50_Box": 0.9898318461063722,
+  "box_map50_95_Box": 0.7642428377346995,
+  "mask_map50_Box": 0.9898318461063722,
+  "mask_map50_95_Box": 0.6955165834427129,
+  "mask_p_Box": 0.964593683631161,
+  "mask_r_Box": 0.9931972789115646,
+  "mask_map50_all": 0.7208192322113542,
+  "mask_map50_95_all": 0.398343173212906
+ },
+ "real_test_touching": {
+  "gt": 147,
+  "found": 144,
+  "touch_gt": 4,
+  "touch_found": 3,
+  "pairs": 2,
+  "pairs_found": 1,
+  "merges": 0
+ },
+ "synthetic": {
+  "s01_slow_spaced": {
+   "gt": 185,
+   "found": 157,
+   "false_pos": 76
+  },
+  "s02_fast_spaced": {
+   "gt": 171,
+   "found": 109,
+   "false_pos": 83
+  },
+  "s03_slow_touching": {
+   "gt": 297,
+   "found": 127,
+   "touch_gt": 206,
+   "touch_found": 74,
+   "pairs": 94,
+   "merges": 0,
+   "false_pos": 97
+  },
+  "s04_fast_touching_light": {
+   "gt": 268,
+   "found": 95,
+   "touch_gt": 209,
+   "touch_found": 61,
+   "pairs": 108,
+   "merges": 2,
+   "false_pos": 60
+  },
+  "s08_tilted_two_heights": {
+   "gt": 255,
+   "found": 225,
+   "false_pos": 166
+  }
+ },
+ "summary": {
+  "mask_map50_Box": 0.9898,
+  "mask_map50_95_Box": 0.6955,
+  "real_recall_Box@conf": 0.9796,
+  "real_touching_recall": 0.75,
+  "real_touching_n": 4,
+  "real_merges": 0,
+  "synth_recall": 0.6063,
+  "synth_touching_recall": 0.3253,
+  "synth_touching_n": 415,
+  "synth_merges": 2,
+  "synth_pairs": 202,
+  "synth_false_pos": 482,
+  "track_fps_m4": 23.6
+ },
+ "gate": {
+  "mask_map50_ok": true,
+  "touching_recall_ok": false
+ }
+}

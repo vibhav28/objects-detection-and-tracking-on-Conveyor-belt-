@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 6: Live Camera Stream</title>
+<meta name="claude:search" content="Phase 6 of a conveyor belt monitoring project: a teaching page on reading a live camera stream. It explains a reader thread, the choice between dropping to the newest frame and queueing every frame, timestamps from the stream's own clock, reconnecting with back-off after a pulled cable, restarting tracking after a gap, and the results of a 30-minute test against a simulated camera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* same factory notebook as Tasks 1-7: white / near-black, safety yellow, pass green, reject red-orange */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eef0f2);--mut:light-dark(#555d66,#9ba4ad);--line:light-dark(#e2e5e8,#2b3036);--panel:light-dark(#f5f6f7,#1a1d20);--y:#ffc400;--ok:light-dark(#11804f,#3fd39a);--bad:light-dark(#d9461f,#ff7a52);--hold:light-dark(#7a6a00,#ffd84d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:12px}h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.step{display:inline-block;background:var(--y);color:#15171a;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:18px;margin-top:14px}
+.stamp{border:3px solid var(--ok);border-radius:10px;padding:16px 18px}
+.stamp b{display:block;font-family:"Barlow Condensed";font-size:26px;line-height:1.1;color:var(--ok);margin-bottom:6px}
+.stamp p{margin:0;font-size:15.5px}
+.rig{background:light-dark(#eceef0,#0c0d0f)}
+.riggrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+canvas{display:block;width:100%;height:240px;border-radius:10px;background:#2b2e33}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center}
+.chip{font:500 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.warn{border-color:var(--bad);color:var(--bad)}
+.lab{font-size:14px;color:var(--mut);margin-top:10px}
+input[type=range]{width:220px;accent-color:var(--y)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.board{background:var(--bg);border-radius:10px;padding:16px 18px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:var(--mut)}
+.row b.ok{color:var(--ok)}.row b.bad{color:var(--bad)}.row b.hold{color:var(--hold)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:8px}
+.card{background:var(--panel);border-radius:10px;padding:16px 18px}
+.card .n{font-family:"Barlow Condensed";font-size:28px;color:var(--y);line-height:1}
+.card p{font-size:15.5px;margin:0}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+.tl{display:flex;gap:2px;height:22px;margin:10px 0 4px;border-radius:5px;overflow:hidden}
+.tl i{display:block;height:100%}
+.quiz .q{background:var(--panel);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.quiz .fb{margin-top:8px;font-size:15px;min-height:1.4em}
+.mut{color:var(--mut)}
+@media (max-width:800px){.top,.riggrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap top">
+  <div>
+    <span class="step">Phase 6 · Live source</span>
+    <h1>Reading a camera that never waits</h1>
+    <p class="lede">A file waits for you. A camera doesn't: it sends 30 frames a second whether or not the worker is ready, and sometimes it stops sending altogether. This phase makes the same pipeline run on a live stream without falling behind, without being fooled by skipped frames, and without dying when the cable is pulled.</p>
+  </div>
+  <div class="stamp" id="stamp">
+    <b>Passed: 30 minutes, 4 faults, no crash</b>
+    <p>It reconnected on its own and counted 99.5% of the cartons it could see. Speeds were as accurate as on a file, even with 14% of frames dropped. Tested on a simulated camera, not a real one.</p>
+  </div>
+</div>
+</section>
+
+<section class="band rig">
+<div class="wrap">
+  <h2>Try it: newest frame or every frame?</h2>
+  <p>The camera (left) makes a frame every 1/30 s. The worker (right) needs some time per frame. Set it slower than the camera and compare the two policies. Then pull the cable.</p>
+  <div class="riggrid">
+    <div>
+      <canvas id="cv" width="760" height="240" aria-label="Animation: camera frames flowing into a buffer and a worker"></canvas>
+      <div class="chips" role="group" aria-label="Policy">
+        <button class="chip" id="pLatest" aria-pressed="true">latest: drop old frames</button>
+        <button class="chip" id="pAll" aria-pressed="false">all: queue every frame</button>
+        <button class="chip warn" id="pull">Pull the cable (6 s)</button>
+      </div>
+      <label class="lab">Worker speed: <b id="wsTxt">28</b> frames/s
+        <input type="range" id="ws" min="10" max="40" value="28"></label>
+    </div>
+    <div class="board" aria-live="polite">
+      <div class="row"><span>Stream</span><b id="bStatus" class="ok">live</b></div>
+      <div class="row"><span>Frames waiting</span><b id="bQueue">0</b></div>
+      <div class="row"><span>Delay (frame filmed → result)</span><b id="bDelay">0.00 s</b></div>
+      <div class="row"><span>Dropped</span><b id="bDrop">0</b></div>
+      <div class="row"><span>Reconnect attempts</span><b id="bTries">0</b></div>
+      <div class="row"><span>Next retry in</span><b id="bRetry">—</b></div>
+      <p class="lab" id="bNote">With "latest", the delay stays at about one frame's processing time however slow the worker is. The price is skipped frames.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="card"><div class="n">1</div><h3>A reader thread</h3><p>A separate thread pulls frames off the network as fast as they come. If nobody read them, they'd pile up inside FFmpeg and the results would drift minutes behind the belt. The worker takes frames from this thread, not from the network.</p></div>
+    <div class="card"><div class="n">2</div><h3>Newest frame wins</h3><p>Default policy <code>latest</code>: the worker always gets the newest frame, and the ones it was too busy for are dropped and counted. <code>all</code> queues every frame instead, which is right only if the worker is reliably faster than the camera.</p></div>
+    <div class="card"><div class="n">3</div><h3>Real time, not frame numbers</h3><p>Once frames can be skipped, "frame 300 ÷ 30 fps" is wrong. Every frame carries a timestamp from the stream's own clock, and the speed code divides distance by the real time between the two frames it compares.</p></div>
+    <div class="card"><div class="n">4</div><h3>Reconnect with back-off</h3><p>No frame for 5 s means the stream is lost (a pulled cable sends no goodbye, so a timeout is the only signal). The thread reconnects after 0.5 s, then 1, 2, 4… up to 10 s, and starts again from 0.5 s once a connection works.</p></div>
+    <div class="card"><div class="n">5</div><h3>Start tracking afresh</h3><p>After a gap of more than 1 s, cartons have moved unseen, so matching them to old tracks would be guesswork. Tracking restarts, and track ids carry on upwards so a carton is never confused with an older one.</p></div>
+    <div class="card"><div class="n">6</div><h3>Say what's missing</h3><p>While the stream is down, the dashboard says so in words: nothing passing now is counted. Every connect, loss and reset is stored with its time, so a count can be read alongside the outages that make it incomplete.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap" id="results">
+  <h2>The 30-minute test</h2>
+  <p>A simulated camera looped the 10-minute test clip and was made to fail four times. The bar is the run's stream time: green where the worker was seeing frames, red where it couldn't.</p>
+  <div class="tl" aria-label="Timeline: four short outages in 30 minutes">
+    <i style="flex:295.8;background:var(--ok)"></i><i style="flex:21.1;background:var(--bad)"></i>
+    <i style="flex:398.8;background:var(--ok)"></i><i style="flex:3;background:var(--bad)"></i>
+    <i style="flex:357.3;background:var(--ok)"></i><i style="flex:16;background:var(--bad)"></i>
+    <i style="flex:708.2;background:var(--ok)"></i></div>
+  <p class="lab">0 s ………… 1,800 s. Red: 39.9 s not seen in total. The camera restart at about 1,436 s caused only a 0.2 s gap, too small to show.</p>
+  <table>
+    <tr><th>Fault</th><th>What happened</th></tr>
+    <tr><td>Cable pulled 20 s (silent)</td><td>Noticed after the 5 s timeout. Back 1.3 s after the camera was.</td></tr>
+    <tr><td>3 s blip</td><td>Same connection. Tracking restarted after the gap.</td></tr>
+    <tr><td>Connection closed 10 s</td><td>Noticed at once. Back 6.2 s late, because the next retry was 8 s away. The retry cap is now 4 s.</td></tr>
+    <tr><td>Camera restarted</td><td>Clock jumped back; the reader used arrival time instead. No reset needed.</td></tr>
+  </table>
+  <h3 style="margin-top:22px">Did dropping frames cost accuracy?</h3>
+  <table>
+    <tr><th></th><th>Live, 30 min</th><th>File, 10 min</th></tr>
+    <tr><td>Cartons counted, of those it could see</td><td>99.5% (1,220 of 1,226)</td><td>99.5% (388 of 390)</td></tr>
+    <tr><td>Carton speed within ±5% (steady)</td><td>98.8%</td><td>95.8%</td></tr>
+    <tr><td>Belt speed within ±5% (steady)</td><td>99.97%</td><td>100%</td></tr>
+    <tr><td>Frames dropped</td><td>14.1%</td><td>0</td></tr>
+    <tr><td>Delay, frame → result</td><td>median 0.05 s</td><td>—</td></tr>
+  </table>
+  <p class="lab">24 crossings happened during the outages: no camera system can count what it never received, so they are reported apart. Not tested: a real IP camera or phone. Full details in reports/phase6.md.</p>
+</div>
+</section>
+
+<section class="band quiz">
+<div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="q" data-a="1"><b>The worker handles 28 frames a second and the camera sends 30. With "all", what happens over an hour?</b>
+    <div class="opts"><button class="chip">Nothing, 2 fps is tiny</button><button class="chip">The delay grows by about 4 minutes</button><button class="chip">The count doubles</button></div><div class="fb"></div></div>
+  <div class="q" data-a="2"><b>Every other frame is skipped. The belt moved 20 px between the two frames compared. Which speed is right?</b>
+    <div class="opts"><button class="chip">20 px × 30 fps</button><button class="chip">20 px × 15 fps, always</button><button class="chip">20 px ÷ the real time between the two frames</button></div><div class="fb"></div></div>
+  <div class="q" data-a="0"><b>The cable is pulled. Why does the reader need a timeout to notice?</b>
+    <div class="opts"><button class="chip">A pulled cable sends no "goodbye", so the connection just goes quiet</button><button class="chip">FFmpeg hides errors</button><button class="chip">It doesn't need one</button></div><div class="fb"></div></div>
+</div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+// ---- quiz ----
+const why=[["Each second 2 more frames wait than are processed: 7,200 an hour, and 7,200 ÷ 30 = 240 s of delay.",1],
+ ["Divide by the real time between them. That is what the timestamps are for, and it still holds when the gap varies.",2],
+ ["Right: with no data and no closing message, only the silence (5 s with no frame) tells the reader.",0]];
+document.querySelectorAll('.quiz .q').forEach((q,qi)=>{const a=+q.dataset.a;q.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  q.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  const fb=q.querySelector('.fb');fb.textContent=(i===a?'Correct. ':'Not quite. ')+why[qi][0];fb.style.color=i===a?'var(--ok)':'var(--bad)';});});
+
+// ---- rig ----
+const cv=$('cv'),ctx=cv.getContext('2d');
+let policy='latest',queue=[],dropped=0,tries=0,busyUntil=0,current=null,lastDelay=0,t=0,cutUntil=-1,status='live',nextTry=null,backoff=.5,camAcc=0,flying=[];
+const FPS=30,TIMEOUT=2.0; // the rig uses a 2 s timeout so the demo is quick; the worker uses 5 s
+function setPolicy(p){policy=p;$('pLatest').setAttribute('aria-pressed',p==='latest');$('pAll').setAttribute('aria-pressed',p==='all');queue=[];dropped=0;
+  $('bNote').textContent=p==='latest'?'With "latest", the delay stays at about one frame\'s processing time however slow the worker is. The price is skipped frames.':'With "all", nothing is dropped while the worker keeps up. Set it below 30 and watch the delay climb without limit.';}
+$('pLatest').onclick=()=>setPolicy('latest');$('pAll').onclick=()=>setPolicy('all');
+$('ws').oninput=()=>$('wsTxt').textContent=$('ws').value;
+let lastFrameAt=0;
+$('pull').onclick=()=>{cutUntil=t+6;};
+let prev=performance.now();
+function step(dt){t+=dt;
+  const ws=+$('ws').value, cut=t<cutUntil;
+  // camera
+  camAcc+=dt;
+  while(camAcc>=1/FPS){camAcc-=1/FPS; if(status==='live'&&!cut){const f={born:t};lastFrameAt=t;flying.push({x:0,f});}}
+  // frames travel to the buffer
+  flying.forEach(o=>o.x+=dt*4); const arrived=flying.filter(o=>o.x>=1); flying=flying.filter(o=>o.x<1);
+  arrived.forEach(o=>{if(policy==='latest'){if(queue.length){dropped++;queue.shift();}queue.push(o.f);}else{if(queue.length>=600){queue.shift();dropped++;}queue.push(o.f);}});
+  // loss detection + reconnect with back-off
+  if(status==='live'&&cut&&t-lastFrameAt>TIMEOUT){status='reconnecting';backoff=.5;nextTry=t+backoff;flying=[];}
+  if(status==='reconnecting'&&t>=nextTry){tries++; if(!cut){status='live';lastFrameAt=t;backoff=.5;nextTry=null;} else {backoff=Math.min(backoff*2,4);nextTry=t+backoff;}}
+  // worker
+  if(current&&t>=busyUntil){lastDelay=t-current.born;current=null;}
+  if(!current&&queue.length){current=queue.shift();busyUntil=t+1/ws;}}
+function tick(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  // small fixed steps: the result doesn't depend on how often the browser draws
+  for(let left=dt;left>1e-9;left-=.002)step(Math.min(.002,left));
+  draw(t<cutUntil);board();requestAnimationFrame(tick);}
+window.__rig={step,state:()=>({t,queue:queue.length,dropped,delay:lastDelay,status,tries})};
+function draw(cut){const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  ctx.font='600 15px Barlow, sans-serif';ctx.fillStyle='#eef0f2';
+  // camera
+  ctx.fillStyle='#ffc400';ctx.fillRect(20,90,70,50);ctx.fillStyle='#15171a';ctx.fillText('camera',28,120);
+  // cable
+  ctx.strokeStyle=cut?'#ff7a52':'#9ba4ad';ctx.lineWidth=3;ctx.setLineDash(cut?[6,8]:[]);ctx.beginPath();ctx.moveTo(90,115);ctx.lineTo(330,115);ctx.stroke();ctx.setLineDash([]);
+  if(cut){ctx.fillStyle='#ff7a52';ctx.fillText('cable pulled',170,100);}
+  flying.forEach(o=>{ctx.fillStyle='#c8a26b';ctx.fillRect(95+o.x*230,108,12,14);});
+  // buffer
+  ctx.strokeStyle='#eef0f2';ctx.lineWidth=2;ctx.strokeRect(340,70,200,90);ctx.fillStyle='#eef0f2';ctx.fillText(policy==='latest'?'buffer (holds 1)':'queue',345,62);
+  const n=Math.min(queue.length,48);for(let i=0;i<n;i++){ctx.fillStyle='#c8a26b';ctx.fillRect(348+(i%12)*16,78+Math.floor(i/12)*20,12,14);}
+  if(queue.length>48){ctx.fillStyle='#ffd84d';ctx.fillText('+'+(queue.length-48),500,155);}
+  // worker
+  ctx.fillStyle=current?'#3fd39a':'#555d66';ctx.fillRect(590,80,140,70);ctx.fillStyle='#15171a';ctx.fillText(current?'detect + track':'waiting',602,120);
+  ctx.strokeStyle='#9ba4ad';ctx.beginPath();ctx.moveTo(540,115);ctx.lineTo(590,115);ctx.stroke();
+  ctx.fillStyle='#9ba4ad';ctx.fillText('worker',630,72);}
+function board(){$('bStatus').textContent=status;$('bStatus').className=status==='live'?'ok':'bad';
+  $('bQueue').textContent=queue.length;const d=$('bDelay');d.textContent=lastDelay.toFixed(2)+' s';d.className=lastDelay>1?'bad':lastDelay>.2?'hold':'ok';
+  $('bDrop').textContent=dropped;$('bTries').textContent=tries;$('bRetry').textContent=nextTry?Math.max(0,nextTry-t).toFixed(1)+' s (back-off '+backoff+' s)':'—';}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

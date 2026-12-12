@@ -1,0 +1,21 @@
+{
+ "file": "data/raw/pexels/10472351-hd_1920_1080_25fps.mp4",
+ "width": 1280,
+ "height": 720,
+ "fps_nominal": 25.0,
+ "frames_read": 209,
+ "seconds": 8.36,
+ "timestamps": {
+  "n": 209,
+  "median_dt_ms": 40.0,
+  "cv": 0.0,
+  "gaps": 0,
+  "max_gap_ms": 40.0,
+  "monotonic": true
+ },
+ "sharpness_median": 127.6,
+ "brightness_median": 118.4,
+ "flags": [
+  "short: 8.4 s < 20.0"
+ ]
+}

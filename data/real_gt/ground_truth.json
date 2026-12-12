@@ -1,0 +1,62 @@
+{
+ "about": "Hand ground truth for three real Pexels conveyor clips (data/raw/pexels, Pexels licence). Made by hand on 2026-12-12, before scoring. Count = objects whose base crosses the system's count line (belt X = 0 m) during the clip. Pass 1: a time-slice image of the pixels along the count line. Pass 2: contact sheets of frames every 0.33-1 s with the line drawn. Both passes agreed on every clip. Objects already past the line at frame 0, or still on it at the last frame, are listed under 'unclear' and left out. Speed marks: the downstream base corner of a carton, read off zoomed gridded frames (about +-4 px), mapped to the belt plane with the clip's calibration. Speeds are in 'assumed m/s': each clip's scale rests on an assumed belt width of 0.8 m.",
+ "clips": {
+  "5370836": {
+   "video": "data/raw/pexels/5370836-hd_1920_1080_30fps.mp4",
+   "calibration": "config/calib/pexels_5370836.json",
+   "camera": "fixed, almost at belt height, looking across the belt (side view); objects move right to left",
+   "objects": [
+    {"what": "large carton (label 720x500x340 mm)", "box": true,  "cross_s": 1.3},
+    {"what": "grey soft bag",                       "box": false, "cross_s": 3.5},
+    {"what": "small carton",                        "box": true,  "cross_s": 5.3},
+    {"what": "small carton with red label, touching the next", "box": true, "cross_s": 9.2},
+    {"what": "large white carton",                  "box": true,  "cross_s": 10.5},
+    {"what": "silver soft bag",                     "box": false, "cross_s": 12.2}
+   ],
+   "unclear": ["black sports bag on the line at the last frame", "silver bag already past the line at frame 0"],
+   "speed_marks": [
+    {"what": "small carton", "frame_a": 60,  "px_a": [1418, 668], "frame_b": 180, "px_b": [958, 688]},
+    {"what": "white carton", "frame_a": 240, "px_a": [1530, 661], "frame_b": 360, "px_b": [1083, 690]},
+    {"what": "large carton", "frame_a": 0,   "px_a": [1138, 704], "frame_b": 45,  "px_b": [965, 724]}
+   ]
+  },
+  "5903898": {
+   "video": "data/raw/pexels/5903898-hd_1920_1080_30fps.mp4",
+   "calibration": "config/calib/pexels_5903898.json",
+   "camera": "almost fixed (drifts up to ~30 px), low oblique view along the belt; objects move right to left",
+   "objects": [
+    {"what": "black parcel on the far side, mostly hidden behind the DURU carton", "box": true, "cross_s": 0.7},
+    {"what": "DURU carton",                    "box": true, "cross_s": 2.0},
+    {"what": "blue wrapped parcel",            "box": true, "cross_s": 5.0},
+    {"what": "black wrapped parcel 1, touching the blue one", "box": true, "cross_s": 6.6},
+    {"what": "black wrapped parcel 2",         "box": true, "cross_s": 7.8},
+    {"what": "black parcel with white end",    "box": true, "cross_s": 9.5},
+    {"what": "plain cardboard carton",         "box": true, "cross_s": 12.7},
+    {"what": "white printed carton",           "box": true, "cross_s": 15.5},
+    {"what": "orange carton, touching the white one", "box": true, "cross_s": 17.8}
+   ],
+   "unclear": ["blue and white parcels already past the line at frame 0", "white parcel reaching the line at the last frame"],
+   "speed_marks": [
+    {"what": "plain cardboard carton", "frame_a": 300, "px_a": [1012, 662], "frame_b": 390, "px_b": [502, 573]},
+    {"what": "orange carton",          "frame_a": 420, "px_a": [1071, 690], "frame_b": 510, "px_b": [562, 582]},
+    {"what": "white parcel",           "frame_a": 480, "px_a": [1333, 778], "frame_b": 570, "px_b": [700, 640]}
+   ]
+  },
+  "10472351": {
+   "video": "data/raw/pexels/10472351-hd_1920_1080_25fps.mp4",
+   "calibration": "config/calib/pexels_10472351.json",
+   "camera": "fixed, low telephoto view down the belt, shallow focus; parcels ride in blue trays and come toward the camera. Trays are carriers and are not counted.",
+   "objects": [
+    {"what": "large carton (out of focus, near camera)", "box": true, "cross_s": 0.5},
+    {"what": "black wrapped parcel beside it",           "box": true, "cross_s": 2.0},
+    {"what": "flat carton in tray",                       "box": true, "cross_s": 3.3},
+    {"what": "flat carton in tray",                       "box": true, "cross_s": 5.1},
+    {"what": "flat carton in tray",                       "box": true, "cross_s": 6.0},
+    {"what": "labelled carton in tray",                   "box": true, "cross_s": 7.4}
+   ],
+   "unclear": ["carton in a tray already past the line at frame 0", "red-labelled parcel on the line at the last frame"],
+   "speed_marks": [],
+   "speed_note": "No hand speed marks: the belt-level points (tray bottoms) are blurred or hidden, and tray rims and parcel tops sit above the belt, so marking them would inflate the speed."
+  }
+ }
+}

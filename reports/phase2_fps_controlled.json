@@ -1,0 +1,7 @@
+{
+ "note": "Re-measured all four models back to back in one process after training had finished (no swap). Same clip, tracker and settings as tools/eval_detector.py. The fps values inside phase2_eval_<run>.json were each taken right after a training run while the machine was still swapping, and are superseded by these.",
+ "clip": "data/synthetic/s04_fast_touching_light/video.mp4", "tracker": "config/botsort.yaml", "imgsz": 640, "conf": 0.25, "warmup": 10, "frames": 300,
+ "fps_rep1": {"y26_boc": 40.8, "y11_boc": 40.5, "y26_oscd": 41.2, "y11_oscd": 40.5},
+ "fps_rep2": {"y26_boc": 41.1, "y11_boc": 40.2, "y26_oscd": 39.5, "y11_oscd": 39.3},
+ "mean_detections_per_frame": {"y26_boc": 2.9, "y11_boc": 3.9, "y26_oscd": 4.0, "y11_oscd": 2.7}
+}

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conveyor Dataset Research</title>
+<meta name="claude:search" content="Task 1 of a conveyor belt monitoring project: a teaching page on which public datasets exist for detecting, tracking and measuring objects on a conveyor. Each dataset is a parcel on a moving belt that opens a fact card with links, size, annotation format and license. Includes a coverage table, the recommended dataset combination and a short self-check quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, a lab notebook for one engineer
+   IDEA a factory conveyor: every dataset is a parcel riding the belt, sorted into three bins
+   PICTURE a rubber belt with moving tread and parcels sized by image count; click one to inspect it
+   COLOUR white / near-black, belt rubber #2b2e33, kraft parcels, safety yellow accent, blue and red-orange for bins
+   TYPE Barlow Condensed (factory signage) + Barlow
+   LAYOUT title and finding on top, belt full width, inspector card below; phone: belt scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eef0f2);--mut:light-dark(#555d66,#9ba4ad);--line:light-dark(#e2e5e8,#2b3036);--panel:light-dark(#f5f6f7,#1a1d20);--belt:#2b2e33;--kraft:#c8935a;--kraftd:#a9773f;--y:#ffc400;--a:#e0a800;--b:light-dark(#1f63d6,#6aa1ff);--c:light-dark(#d9461f,#ff7a52);--r:light-dark(#7b848d,#8d969f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:12px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--b)}
+.lede{font-size:18px;color:var(--ink);margin-top:14px}
+.step{display:inline-block;background:var(--y);color:#15171a;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.verdict{border-left:6px solid var(--y);background:var(--panel);padding:16px 18px;border-radius:0 8px 8px 0}
+.verdict b{display:block;font-family:"Barlow Condensed";font-size:24px;line-height:1.1;margin-bottom:6px}
+.verdict p{margin:0;font-size:15.5px;color:var(--mut)}
+/* belt */
+.beltband{background:light-dark(#eceef0,#0c0d0f);padding:28px max(5vw,16px) 8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.5px;color:var(--mut);margin:0 auto 14px;max-width:1240px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:0 auto 18px}
+.chip{font:500 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.parcel:focus-visible,.q button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.line{max-width:1240px;margin:0 auto;overflow-x:auto;scroll-snap-type:x proximity;padding-top:8px}
+.track{display:flex;align-items:flex-end;gap:10px;padding:0 18px;min-width:max-content}
+.parcel{scroll-snap-align:start;position:relative;width:96px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:#2a1c0c;transition:transform .2s,opacity .2s}
+.parcel .box{display:flex;flex-direction:column;justify-content:flex-end;border-radius:4px 4px 2px 2px;background:linear-gradient(160deg,#dcae78,var(--kraft) 55%,var(--kraftd));box-shadow:inset -10px 0 0 rgba(0,0,0,.08),inset 0 3px 0 rgba(255,255,255,.35);padding:8px 7px;text-align:left;position:relative}
+.parcel .box::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:rgba(255,255,255,.22)}
+.parcel .tag{position:relative;background:#fff;border-radius:3px;padding:3px 6px;font:600 13.5px/1.15 Barlow,sans-serif;border-top:5px solid var(--rc)}
+.parcel .n{display:block;font-weight:500;font-size:12.5px;color:#5a4a36;margin-top:2px}
+.parcel:hover,.parcel[aria-pressed=true]{transform:translateY(-8px)}
+.parcel[aria-pressed=true] .box{outline:3px solid var(--y);outline-offset:2px}
+.parcel.dim{opacity:.22}
+.belt{height:34px;margin:0 0 0;border-radius:17px;background:var(--belt) repeating-linear-gradient(90deg,transparent 0 30px,rgba(255,255,255,.09) 30px 34px);background-size:34px 100%;animation:run 1.2s linear infinite;border:3px solid #17191c;min-width:max-content;width:100%;position:relative}
+@keyframes run{to{background-position:34px 0}}
+@media (prefers-reduced-motion:reduce){.belt{animation:none}.parcel{transition:none}}
+.under{display:flex;justify-content:space-between;max-width:1240px;margin:8px auto 0;font-size:14px;color:var(--mut);gap:12px;flex-wrap:wrap}
+/* inspector */
+.insp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(18px,3vw,40px)}
+.insp h3{font-size:30px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.pill{font-size:14px;padding:3px 10px;border-radius:12px;border:1px solid var(--line);white-space:nowrap}
+.pill.y{background:light-dark(#e7f6ea,#143322);border-color:transparent}
+.pill.n{background:light-dark(#f8e9e6,#3a1d17);border-color:transparent}
+.pill.q{background:light-dark(#fff4cc,#3a3010);border-color:transparent}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0;font-size:15.5px}
+dt{color:var(--mut)}dd{margin:0}
+.lim{background:var(--panel);border-radius:8px;padding:14px 16px;margin-top:14px;font-size:15.5px}
+/* table */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td.c{text-align:center;white-space:nowrap}
+.d{display:inline-block;width:12px;height:12px;border-radius:50%}
+.d.y{background:#2e9e57}.d.n{background:transparent;border:2px solid var(--r)}.d.q{background:var(--y)}
+tr.hot td.c:nth-child(6){background:light-dark(#fdecea,#2c1714)}
+.rank{font-family:"Barlow Condensed";font-size:22px;font-weight:700}
+/* bins */
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bin{border-radius:10px;padding:18px;background:var(--panel);border-top:8px solid var(--bc)}
+.bin ul{margin:8px 0 0;padding-left:18px}
+.bin li{margin-bottom:6px}
+.bin .verdict2{font-weight:600;margin-top:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.lic{display:grid;gap:8px}
+.lic div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.lic b{white-space:nowrap}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);padding:12px 14px;border-radius:8px;font-size:13.5px;overflow-x:auto;margin:8px 0 0}
+/* quiz */
+.q{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.q p{font-weight:600}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q button{font:500 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.q button.ok{background:#2e9e57;color:#fff;border-color:#2e9e57}
+.q button.bad{background:var(--c);color:#fff;border-color:var(--c)}
+.fb{margin-top:10px;font-size:15.5px;color:var(--mut);min-height:1.4em}
+.next{background:var(--ink);color:var(--bg)}
+.next a{color:var(--y)}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:820px){.top,.insp,.two{grid-template-columns:minmax(0,1fr)}.bins{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.lic div{grid-template-columns:minmax(0,1fr);gap:2px}dl{grid-template-columns:minmax(0,1fr);gap:2px}dt{margin-top:8px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <span class="step">Task 1 of 7: dataset research</span>
+   <h1>No public dataset covers all three jobs, so we'll mix public data and our own footage</h1>
+   <p class="lede">I checked 11 public datasets against what the system needs: <b>counting</b> (detection), <b>speed of each object</b> (tracking) and <b>belt speed</b> (motion). Public data is good enough to train the detector. Tracking IDs and real belt speeds don't exist in any public conveyor dataset, so those will come from a few clips we record and label ourselves.</p>
+  </div>
+  <div class="verdict">
+   <b>What you should take away</b>
+   <p>A COCO-pretrained YOLO11-seg has no "box" or "carton" class, so we need a short fine-tune. You'll grade tracking and belt speed on your own video, against ground truth you set up (a counted line, marked belt and a known speed).</p>
+  </div>
+ </div>
+</header>
+
+<section class="beltband" aria-label="Datasets on the belt">
+ <div class="legend">
+  <span><i style="background:var(--a)"></i>A: trains the detector</span>
+  <span><i style="background:var(--b)"></i>B: tests the tracker</span>
+  <span><i style="background:var(--c)"></i>C: tests belt motion</span>
+  <span><i style="background:var(--r)"></i>Reference only</span>
+ </div>
+ <div class="filters" role="group" aria-label="Filter datasets">
+  <button class="chip" id="f-mask" data-f="mask" aria-pressed="false">Has masks</button>
+  <button class="chip" id="f-video" data-f="video" aria-pressed="false">Has video</button>
+  <button class="chip" id="f-ids" data-f="ids" aria-pressed="false">Has track IDs</button>
+  <button class="chip" id="f-belt" data-f="belt" aria-pressed="false">Real conveyor</button>
+  <button class="chip" id="f-com" data-f="com" aria-pressed="false">Commercial use OK</button>
+ </div>
+ <div class="line" id="line">
+  <div class="track" id="track"></div>
+  <div class="belt" aria-hidden="true"></div>
+ </div>
+ <div class="under"><span>Parcel height ≈ dataset size (square-root scale). Click a parcel to inspect it.</span><span>The tread moves on its own and the parcels sit still. That difference is Task 4.</span></div>
+</section>
+
+<section class="band" aria-live="polite">
+ <div class="wrap insp" id="insp"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>The coverage table: the "track IDs" column is empty</h2>
+  <p>This is the table to remember. Ranks are by fit for <i>this</i> project: real conveyor scenes first, then objects touching, then masks, then license.</p>
+  <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>Dataset</th><th class="c">Boxes</th><th class="c">Masks</th><th class="c">Video</th><th class="c">Track IDs</th><th class="c">Commercial</th><th>Best use here</th></tr></thead><tbody></tbody></table></div>
+  <p class="small" style="margin-top:8px"><span class="d y"></span> yes &nbsp; <span class="d n"></span> no &nbsp; <span class="d q"></span> unclear or unconfirmed</p>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>The recommended combination</h2>
+  <p>The task brief splits the data into three needs. Here's what fills each one, and what's still missing.</p>
+  <div class="bins">
+   <div class="bin" style="--bc:var(--a)"><h3>A. Detection + segmentation</h3>
+    <ul><li><b>SCD (LSCD)</b>: 16,136 images and 250k carton masks, many touching or occluded. This is the main fine-tune set.</li><li><b>Parcel2D Real</b>: about 400 images under CC BY 4.0. It's the only set here that's clean for commercial use.</li><li><b>ZeroWaste-f / WaRP-D</b>: real conveyor clutter, useful as hard negatives and for robustness tests.</li><li><b>Your belt</b>: 200–500 frames labelled with a single class, <code>item</code>.</li></ul>
+    <p class="verdict2">Pretrained COCO weights alone: not sufficient. Fine-tune: yes.</p></div>
+   <div class="bin" style="--bc:var(--b)"><h3>B. Tracking</h3>
+    <ul><li>No public conveyor set has persistent IDs.</li><li>Record 3–5 clips (30–60 s) with touching items, gaps and a stop.</li><li>Pre-label with the fine-tuned model and BoT-SORT, then fix the IDs by hand in CVAT and export in MOT format.</li><li>Score with TrackEval (HOTA, IDF1, ID switches). <b>MOT17</b> is used only for its format and metrics.</li></ul>
+    <p class="verdict2">Public data: none usable. Custom: required, and it's small.</p></div>
+   <div class="bin" style="--bc:var(--c)"><h3>C. Belt motion</h3>
+    <ul><li>No public dataset pairs belt video with measured speed.</li><li><b>Iron-ore belt videos</b> (120 FPS) and <b>BeltCrack</b> sequences give real belt texture for qualitative tests.</li><li>For ground truth: mark the belt every 10 cm (tape or ArUco), then time it with a stopwatch or tachometer. A treadmill with a speed readout works as a cheap belt.</li></ul>
+    <p class="verdict2">Public data: texture only. Custom: required for accuracy numbers.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Licenses decide what you're allowed to ship</h2>
+   <p>Most industrial datasets are non-commercial. That's fine for this internship selection assignment, because it's an unpaid evaluation demo that won't be sold. Credit each dataset in the README. If the system ever went into a real factory, only CC BY data (or your own footage) could stay in the training set.</p>
+   <div class="lic">
+    <div><b>CC BY 4.0</b><span>Any use, including commercial, if you credit the authors. (Parcel2D Real)</span></div>
+    <div><b>CC BY-NC 4.0</b><span>Non-commercial only. (ZeroWaste, per its project page)</span></div>
+    <div><b>CC BY-NC-SA</b><span>Non-commercial, and anything you share that's derived from it must carry the same license. (SCD, MVTec D2S, MVTec AD, MOT17)</span></div>
+    <div><b>Research only</b><span>Academic use. (Parcel3D, because of its texture sources)</span></div>
+    <div><b>Not stated</b><span>Treat it as "ask first". (WaRP on GitHub, the Roboflow set, BeltCrack, the iron-ore videos on Mendeley)</span></div>
+   </div>
+   <p class="small" style="margin-top:10px">One conflict to flag: ZeroWaste's Zenodo record says CC BY 4.0, but its GitHub and project page say CC BY-NC 4.0. Assume the stricter one.</p>
+  </div>
+  <div>
+   <h2>Two label formats you'll convert between</h2>
+   <p><b>COCO JSON</b> (SCD, D2S, Parcel2D, ZeroWaste) stores one file with polygons per object. <b>YOLO txt</b> (WaRP-D, and what Ultralytics trains on) stores one file per image with normalised coordinates. A segmentation line looks like this:</p>
+   <pre>0 0.412 0.300 0.455 0.298 0.460 0.371 0.409 0.375
+# class  x1 y1  x2 y2 ...   (polygon, 0–1 of image size)</pre>
+   <p style="margin-top:12px"><b>MOT format</b> is what tracking ground truth looks like. Each row is <code>frame, id, x, y, w, h, conf, …</code>. The <code>id</code> column is the part that no conveyor dataset gives us.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Check yourself</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+<section class="band next">
+ <div class="wrap">
+  <h2>Next, after your OK: Task 2, YOLO11 vs RT-DETR</h2>
+  <p>We'll compare speed, mask support, small-object accuracy and how each handles touching boxes on your hardware. Nothing has been installed or coded yet.</p>
+  <p class="small" style="color:#b9c0c7">All dataset facts were read from the linked official pages on 9 Dec 2026. Counts are as the publishers state them. None of these datasets has been downloaded or tested yet.</p>
+ </div>
+</section>
+
+<script>
+{
+const D=[
+{k:"zw",name:"ZeroWaste",rank:1,role:"a",img:12125,n:"4,503 labelled + 7,622",url:"http://ai.bu.edu/zerowaste/",src:"Boston Univ. project page; data on Zenodo (doi 10.5281/zenodo.4899926)",cats:"Recyclables in 4 material groups (cardboard, soft plastic, rigid plastic, metal), plus background",fmt:"COCO-style JSON (the repo trains Mask R-CNN in Detectron2)",bbox:"y",mask:"y",ids:"n",video:"q",belt:true,com:"n",lic:"CC BY-NC 4.0 (project page). Zenodo shows CC BY 4.0, a conflict.",yolo:"High. Real conveyor, clutter, overlap.",bot:"Low. Frames come from a conveyor stream, but there are no IDs.",lim:"Waste is deformable and see-through, unlike rigid products. ZeroWaste-s (6,212) is unlabelled and ZeroWaste-w (1,410) only has weak labels. The zips are password-protected (the password is on the Zenodo page).",use:"Robustness on a real belt"},
+{k:"scd",name:"SCD (Stacked Cartons)",rank:2,role:"a",img:16136,n:"16,136 images",url:"https://github.com/yancie-yjr/scd.github.io",src:"HUST; paper in Sensors 22(10):3617, 2022",cats:"Carton. LSCD splits it into inner/outer × whole/occluded; OSCD uses a single carton class.",fmt:"COCO-style JSON",bbox:"y",mask:"y",ids:"n",video:"n",belt:false,com:"n",lic:"CC BY-NC-SA 4.0",yolo:"Very high. 250,000 instance masks of touching boxes.",bot:"None. Still images only.",lim:"Cartons are stacked in warehouses and on the web, not on belts, and the camera angles differ from a top-down belt view. Downloads are on Baidu or Google Drive.",use:"Main fine-tune set for boxes"},
+{k:"warp",name:"WaRP",rank:3,role:"a",img:2974,n:"2,974 detection images",url:"https://github.com/AIRI-Institute/WaRP",src:"AIRI Institute; also on Kaggle (parohod/warp-waste-recycling-plant-dataset)",cats:"28 classes: 17 bottle types, glass, cardboard, detergent, canisters, cans",fmt:"YOLO txt bounding boxes (WaRP-D), crops (WaRP-C), masks for 112 images (WaRP-S)",bbox:"y",mask:"q",ids:"n",video:"n",belt:true,com:"q",lic:"Not stated on GitHub. Check the license field on Kaggle before using it.",yolo:"Medium. Detection only, but already in YOLO format and taken on a real sorting conveyor.",bot:"None.",lim:"Only 112 small masked images. Lighting is poor and objects overlap, which makes it a good stress test. Full HD 1920×1080.",use:"Hard negatives, lighting tests"},
+{k:"d2s",name:"MVTec D2S",rank:4,role:"a",img:21000,n:"21,000 images",url:"https://www.mvtec.com/research-teaching/datasets/mvtec-d2s",src:"MVTec Software (registration form)",cats:"60 grocery/product categories",fmt:"COCO-style JSON. Test labels are held back; MVTec scores your results.",bbox:"y",mask:"y",ids:"n",video:"n",belt:false,com:"n",lic:"CC BY-NC-SA 4.0",yolo:"High. Pixel-precise instance masks, varied lighting, touching products.",bot:"None.",lim:"Training images show one class on a plain background. The scene is a checkout or tray, not a belt. You can't evaluate on the test split yourself.",use:"Touching-object and lighting variety"},
+{k:"p2d",name:"Parcel2D Real",rank:5,role:"a",img:400,n:"about 400 images",url:"https://zenodo.org/records/8031971",src:"FZI / KIT, Zenodo (ICMLA 2022)",cats:"Cuboid parcels",fmt:"COCO JSON with masks, keypoints and 3D boxes",bbox:"y",mask:"y",ids:"n",video:"n",belt:false,com:"y",lic:"CC BY 4.0",yolo:"Medium. Small, but parcels are exactly the target shape.",bot:"None.",lim:"Small and not taken on a belt. 2.3 GB download.",use:"License-clean parcel examples"},
+{k:"rf",name:"Roboflow Conveyor Belt",rank:6,role:"a",img:1013,n:"1,013 source images (2,647 after augmentation)",url:"https://universe.roboflow.com/conveyor-belt-project/conveyor-belt-detection",src:"Roboflow Universe, a student sorting project",cats:"box, toothbrush, comb",fmt:"Exports to YOLO, COCO and VOC",bbox:"y",mask:"n",ids:"n",video:"n",belt:true,com:"q",lic:"Not shown on the pages I read. Check before using it.",yolo:"Medium. A real overhead belt camera, but only bounding boxes and toy objects.",bot:"None.",lim:"Small, with three household objects. Augmented copies inflate the count.",use:"Quick sanity checks on a belt view"},
+{k:"ore",name:"Iron-ore belt videos",rank:7,role:"c",img:1500,n:"MP4 videos + JPEG frames",url:"https://doi.org/10.17632/s25x2bnshz.1",src:"Univ. Federal de Ouro Preto; Data in Brief vol. 60, 2025; Mendeley Data",cats:"Normal ore flow; foreign objects (gangue, wood, plastic)",fmt:"Videos and frames sorted into class folders (labels are per frame, with no boxes)",bbox:"n",mask:"n",ids:"n",video:"y",belt:true,com:"q",lic:"The article is CC BY-NC-ND. The data license on Mendeley isn't confirmed.",yolo:"Low.",bot:"Low.",lim:"Lab belt, 35 cm × 1.10 m, filmed at 120 FPS and 1280×720. Speed is adjustable but not recorded, so there's no ground-truth speed. Parcel height is a placeholder because no frame count is given.",use:"Real moving-belt texture for optical flow"},
+{k:"p3d",name:"Parcel3D (synthetic)",rank:8,role:"r",img:13000,n:"over 13,000 images",url:"https://zenodo.org/records/8032204",src:"FZI / KIT, Zenodo (CVPR 2023 workshop)",cats:"Damaged and intact parcels",fmt:"COCO JSON, 2D and 3D",bbox:"y",mask:"y",ids:"n",video:"n",belt:false,com:"n",lic:"Academic research only",yolo:"Medium. Useful for synthetic pretraining.",bot:"None.",lim:"Synthetic, so there's a domain gap. One 45.8 GB zip.",use:"Optional synthetic pretraining"},
+{k:"bc",name:"BeltCrack",rank:9,role:"c",img:23732,n:"14,087 + 9,645 sequential images",url:"https://github.com/UESTC-nnLab/BeltCrack",src:"UESTC; Pattern Recognition 2026 (arXiv 2506.17892)",cats:"Belt surface cracks",fmt:"COCO-style hierarchy built from video sequences",bbox:"y",mask:"n",ids:"n",video:"y",belt:true,com:"q",lic:"Not confirmed in what I read.",yolo:"Not relevant for items.",bot:"None.",lim:"Shows the belt surface, not products. No speed labels.",use:"Testing optical flow on low-texture belts"},
+{k:"mot",name:"MOT17",rank:10,role:"b",img:11235,n:"42 sequences (7 videos × 3 detector sets, train + test)",url:"https://motchallenge.net/data/MOT17/",src:"MOTChallenge",cats:"Pedestrians",fmt:"MOT CSV: frame, id, box",bbox:"y",mask:"n",ids:"y",video:"y",belt:false,com:"n",lic:"CC BY-NC-SA 3.0",yolo:"Not relevant.",bot:"High as a format and benchmark, not as content.",lim:"People, not parcels. Use it to learn the ID metrics and the file format, then copy that format for your own clips. Parcel height is approximate.",use:"Format and metrics template"},
+{k:"ad",name:"MVTec AD",rank:11,role:"r",img:5354,n:"more than 5,000 images",url:"https://www.mvtec.com/research-teaching/datasets/mvtec-ad",src:"MVTec Software",cats:"15 object and texture types, defect-free vs defective",fmt:"Images plus pixel masks of defects",bbox:"n",mask:"y",ids:"n",video:"n",belt:false,com:"n",lic:"CC BY-NC-SA 4.0",yolo:"Not relevant to counting.",bot:"None.",lim:"Single close-up objects for anomaly detection. It belongs to a future defect-inspection add-on.",use:"Out of scope for now"}
+];
+const RC={a:"var(--a)",b:"var(--b)",c:"var(--c)",r:"var(--r)"};
+const RN={a:"A: detector training",b:"B: tracker evaluation",c:"C: belt motion",r:"Reference only"};
+const W={y:"yes",n:"no",q:"unclear"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const track=document.getElementById('track'),insp=document.getElementById('insp');
+const maxI=Math.sqrt(Math.max(...D.map(d=>d.img)));
+const order=[...D].sort((a,b)=>a.rank-b.rank);
+track.innerHTML=order.map(d=>{const h=Math.round(70+110*Math.sqrt(d.img)/maxI);return `<button class="parcel" id="p-${d.k}" data-k="${d.k}" aria-pressed="false" style="--rc:${RC[d.role]}"><div class="box" style="height:${h}px"><span class="tag">${esc(d.name)}<span class="n">${esc(d.n.split(' (')[0])}</span></span></div></button>`}).join('');
+let sel="scd";
+function show(k){sel=k;const d=D.find(x=>x.k===k);
+ document.querySelectorAll('.parcel').forEach(p=>p.setAttribute('aria-pressed',p.dataset.k===k));
+ const pill=(lab,v)=>`<span class="pill ${v}">${lab}: ${W[v]}</span>`;
+ insp.innerHTML=`<div><span class="pill" style="border-color:${RC[d.role]};border-width:2px">${RN[d.role]} · rank ${d.rank} of 11</span><h3 style="margin-top:10px">${esc(d.name)}</h3><p><a href="${esc(d.url)}">${esc(d.url.replace(/^https?:\/\//,''))}</a></p>
+ <div class="pills">${pill('Boxes',d.bbox)}${pill('Masks',d.mask)}${pill('Video',d.video)}${pill('Track IDs',d.ids)}${pill('Commercial use',d.com)}</div>
+ <div class="lim"><b>Limitations.</b> ${esc(d.lim)}</div></div>
+ <dl><dt>Source</dt><dd>${esc(d.src)}</dd><dt>Size</dt><dd>${esc(d.n)}</dd><dt>Categories</dt><dd>${esc(d.cats)}</dd><dt>Annotation format</dt><dd>${esc(d.fmt)}</dd><dt>License</dt><dd>${esc(d.lic)}</dd><dt>For YOLO11-seg</dt><dd>${esc(d.yolo)}</dd><dt>For BoT-SORT</dt><dd>${esc(d.bot)}</dd><dt>Real conveyor?</dt><dd>${d.belt?'Yes':'No'}</dd></dl>`;}
+track.addEventListener('click',e=>{const b=e.target.closest('.parcel');if(b)show(b.dataset.k)});
+const act=new Set();
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const f=c.dataset.f;act.has(f)?act.delete(f):act.add(f);c.setAttribute('aria-pressed',act.has(f));
+ D.forEach(d=>{const ok=[...act].every(f=>f==='belt'?d.belt:d[f]==='y');document.getElementById('p-'+d.k).classList.toggle('dim',!ok)})}));
+const dot=v=>`<span class="d ${v}" title="${W[v]}"></span>`;
+document.querySelector('#tbl tbody').innerHTML=order.map(d=>`<tr class="hot"><td class="rank">${d.rank}</td><td><a href="${esc(d.url)}">${esc(d.name)}</a></td><td class="c">${dot(d.bbox)}</td><td class="c">${dot(d.mask)}</td><td class="c">${dot(d.video)}</td><td class="c">${dot(d.ids)}</td><td class="c">${dot(d.com)}</td><td>${esc(d.use)}</td></tr>`).join('');
+show(sel);
+const Q=[
+{q:"Can we just run COCO-pretrained YOLO11-seg on cardboard boxes?",o:["Yes, COCO covers boxes","No, COCO has no box or carton class, so we fine-tune"],a:1,w:"COCO's 80 classes include suitcase, book and bottle, but no carton. The model might call a box a 'suitcase' or miss it entirely. Counting doesn't care about class names, so one class, 'item', with a few hundred of your frames plus SCD is enough."},
+{q:"Why can't MOT17 tell us whether BoT-SORT keeps IDs on our belt?",o:["It has no track IDs","It tracks people, not parcels on a belt","Its license forbids it"],a:1,w:"MOT17 does have IDs, and they're the standard. But pedestrians move differently from parcels that look alike on a belt. We borrow its format and metrics (IDF1, ID switches) and label our own clips."},
+{q:"What gives us true belt speed to compare our optical-flow estimate against?",o:["The iron-ore dataset","Markers at known spacing timed on our own belt","The average speed of the tracked objects"],a:1,w:"No public dataset records the belt's true speed. Object speed is the wrong reference, because items can slip or lag behind the belt. Marked tape or ArUco tags at known spacing, plus a stopwatch, tachometer or treadmill readout, gives real ground truth."}];
+document.getElementById('quiz').innerHTML=Q.map((x,i)=>`<div class="q"><p>${i+1}. ${esc(x.q)}</p><div class="opts">${x.o.map((o,j)=>`<button id="q${i}o${j}" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+document.getElementById('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,x=Q[i];
+ b.parentElement.querySelectorAll('button').forEach(t=>t.classList.remove('ok','bad'));b.classList.add(j===x.a?'ok':'bad');
+ document.getElementById('fb'+i).textContent=(j===x.a?'Right. ':'Not quite. ')+x.w;});
+}
+</script>
+</body>
+</html>

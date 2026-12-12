@@ -1,0 +1,2 @@
+clip_id,file,setup,split,belt_speed_mps,speed_method,hand_count_a,hand_count_b,touching,lighting,texture,box_heights_cm,camera_height_m,marker_side_mm,notes
+c01_slow_spaced,data/raw/c01.mp4,treadmill,train,,aruco+stopwatch,,,no,even,textured,"20,35",,150,example row - replace

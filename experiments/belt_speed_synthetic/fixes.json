@@ -1,0 +1,82 @@
+[
+ {
+  "belt": "textured",
+  "objects": false,
+  "lk": -0.1,
+  "lk_cov": 1.0,
+  "lk_mad": 0.03,
+  "pts": 195,
+  "band": -0.5,
+  "band_resp": 1.192
+ },
+ {
+  "belt": "textured",
+  "objects": true,
+  "lk": -0.1,
+  "lk_cov": 1.0,
+  "lk_mad": 0.03,
+  "pts": 190,
+  "band": -0.6,
+  "band_resp": 1.202
+ },
+ {
+  "belt": "faint",
+  "objects": false,
+  "lk": -100.4,
+  "lk_cov": 1.0,
+  "lk_mad": 0.86,
+  "pts": 34,
+  "band": -10.2,
+  "band_resp": 0.183
+ },
+ {
+  "belt": "faint",
+  "objects": true,
+  "lk": -13.1,
+  "lk_cov": 1.0,
+  "lk_mad": 1.0,
+  "pts": 58,
+  "band": -3.3,
+  "band_resp": 0.123
+ },
+ {
+  "belt": "plain",
+  "objects": false,
+  "lk": -100.2,
+  "lk_cov": 1.0,
+  "lk_mad": 0.74,
+  "pts": 73,
+  "band": -92.8,
+  "band_resp": 0.142
+ },
+ {
+  "belt": "plain",
+  "objects": true,
+  "lk": -21.3,
+  "lk_cov": 1.0,
+  "lk_mad": 0.72,
+  "pts": 70,
+  "band": -102.2,
+  "band_resp": 0.173
+ },
+ {
+  "belt": "plain+tape",
+  "objects": false,
+  "lk": -100.0,
+  "lk_cov": 1.0,
+  "lk_mad": 0.72,
+  "pts": 31,
+  "band": 0.5,
+  "band_resp": 0.751
+ },
+ {
+  "belt": "plain+tape",
+  "objects": true,
+  "lk": -2.6,
+  "lk_cov": 1.0,
+  "lk_mad": 0.88,
+  "pts": 56,
+  "band": 0.5,
+  "band_resp": 0.746
+ }
+]

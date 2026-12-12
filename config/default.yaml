@@ -1,0 +1,20 @@
+# The worker's settings: .venv/bin/python -m conveyor.run --config config/default.yaml
+# Detector, tracker and speed thresholds live in the files named below, so each is set in one place.
+source:
+  path: data/synthetic_long/l01_ten_minutes/video.mp4
+  pace: realtime          # realtime: play a file at its own speed, like a camera. fast: as fast as it runs.
+calibration: config/calib/synth_tilt25.json     # from tools/calibrate.py, for this camera position
+tracking_config: config/tracking.yaml           # detector weights and confidence, trackers, counter dead-band
+tracker: botsort_tuned
+speed_config: config/speed.yaml                 # carton-speed and belt-speed thresholds (Phase 4)
+count_line:
+  x_m: 0.0                # where the line crosses the belt, metres along the belt (belt coordinates)
+  direction: 1            # +1: cartons move towards +X; -1: towards -X
+storage:
+  dir: runs/live
+  db: conveyor.db
+  flush_s: 1.0            # commit to SQLite (and update the heartbeat) this often
+  belt_log_s: 0.5         # one belt_speed row per this many seconds of video
+  frame_every_s: 0.5      # replace the latest annotated frame this often
+  jpeg_quality: 80
+  export_s: 10            # rewrite the CSV exports this often (and at the end)

@@ -1,0 +1,21 @@
+{
+ "file": "runs/bench_720p.mp4",
+ "width": 1280,
+ "height": 720,
+ "fps_nominal": 15.0,
+ "frames_read": 150,
+ "seconds": 10.0,
+ "timestamps": {
+  "n": 150,
+  "median_dt_ms": 66.667,
+  "cv": 0.0,
+  "gaps": 0,
+  "max_gap_ms": 66.667,
+  "monotonic": true
+ },
+ "sharpness_median": 1453.2,
+ "brightness_median": 82.9,
+ "flags": [
+  "short: 10.0 s < 20.0"
+ ]
+}

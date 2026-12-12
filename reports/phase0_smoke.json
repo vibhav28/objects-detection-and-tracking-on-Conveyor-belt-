@@ -1,0 +1,121 @@
+{
+ "checks": {
+  "versions": {
+   "status": "pass",
+   "seconds": 0.0,
+   "python": "3.12.16",
+   "machine": "arm64",
+   "macos": "27.2.1",
+   "ultralytics": "8.4.231",
+   "torch": "2.15.0",
+   "opencv": "5.1.0",
+   "numpy": "2.5.5",
+   "streamlit": "1.68.0"
+  },
+  "torch_mps": {
+   "status": "pass",
+   "seconds": 0.08,
+   "available": true,
+   "matmul_ok": true
+  },
+  "predict_yolo26s-seg_mps": {
+   "status": "pass",
+   "seconds": 2.48,
+   "weights": "models/yolo26s-seg.pt",
+   "device": "mps",
+   "end_to_end_ms_median": 25.1,
+   "fps": 39.9,
+   "inference_ms_median": 3.7,
+   "detections": 5,
+   "has_masks": true,
+   "classes": [
+    "bus",
+    "person"
+   ]
+  },
+  "predict_yolo26s-seg_cpu": {
+   "status": "pass",
+   "seconds": 3.66,
+   "weights": "models/yolo26s-seg.pt",
+   "device": "cpu",
+   "end_to_end_ms_median": 59.1,
+   "fps": 16.9,
+   "inference_ms_median": 57.0,
+   "detections": 5,
+   "has_masks": true,
+   "classes": [
+    "bus",
+    "person"
+   ]
+  },
+  "predict_yolo11s-seg_mps": {
+   "status": "pass",
+   "seconds": 1.55,
+   "weights": "models/yolo11s-seg.pt",
+   "device": "mps",
+   "end_to_end_ms_median": 23.2,
+   "fps": 43.1,
+   "inference_ms_median": 3.0,
+   "detections": 5,
+   "has_masks": true,
+   "classes": [
+    "bus",
+    "person"
+   ]
+  },
+  "predict_yolo11s-seg_cpu": {
+   "status": "pass",
+   "seconds": 3.51,
+   "weights": "models/yolo11s-seg.pt",
+   "device": "cpu",
+   "end_to_end_ms_median": 56.4,
+   "fps": 17.7,
+   "inference_ms_median": 54.2,
+   "detections": 5,
+   "has_masks": true,
+   "classes": [
+    "bus",
+    "person"
+   ]
+  },
+  "track_botsort_generated_clip": {
+   "status": "pass",
+   "seconds": 1.87,
+   "frames": 45,
+   "unique_ids": 5,
+   "ids_frame5": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ids_last": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ids_kept_frame5_to_last": 5
+  },
+  "opencv_belt_speed_calls": {
+   "status": "pass",
+   "seconds": 0.0,
+   "true_shift_px": 7.3,
+   "phase_dx": 7.449,
+   "phase_response": 0.881,
+   "lk_dx": 7.299,
+   "aruco_ids": [
+    7
+   ],
+   "aruco_ids_raw_shape": [
+    1
+   ]
+  }
+ },
+ "summary": {
+  "passed": 8,
+  "failed": []
+ }
+}

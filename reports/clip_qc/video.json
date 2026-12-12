@@ -1,0 +1,19 @@
+{
+ "file": "data/synthetic/s08_tilted_two_heights/video.mp4",
+ "width": 1280,
+ "height": 720,
+ "fps_nominal": 30.0,
+ "frames_read": 900,
+ "seconds": 30.0,
+ "timestamps": {
+  "n": 900,
+  "median_dt_ms": 33.333,
+  "cv": 0.0,
+  "gaps": 0,
+  "max_gap_ms": 33.333,
+  "monotonic": true
+ },
+ "sharpness_median": 318.8,
+ "brightness_median": 103.1,
+ "flags": []
+}

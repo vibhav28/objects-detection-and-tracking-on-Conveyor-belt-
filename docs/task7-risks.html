@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risks and Responses</title>
+<meta name="claude:search" content="Task 7 of a conveyor belt monitoring project: the technical risk register. A likelihood-by-impact matrix of 15 risks (touching cartons merging, ID switches, plain belt false zero, motion blur, lighting, camera shake, calibration drift, box-height parallax, dropped frames, M4 speed, small dataset, licences and more), each with an early warning sign, prevention, response and the phase that tests it. Includes a parallax calculator and the approval gate for the whole plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, same factory notebook as Tasks 1-6
+   IDEA the hazard board on the factory wall: likelihood x impact, each hazard with its countermeasure
+   PICTURE 3x3 matrix shaded by severity, chips per risk, card with warning sign and response
+   COLOUR white / near-black, safety yellow, severity ramp green-amber-red
+   TYPE Barlow Condensed + Barlow
+   LAYOUT finding on top, matrix + card, parallax calculator, approval gate, quiz */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eef0f2);--mut:light-dark(#555d66,#9ba4ad);--line:light-dark(#e2e5e8,#2b3036);--panel:light-dark(#f5f6f7,#1a1d20);--y:#ffc400;--ok:light-dark(#11804f,#3fd39a);--bad:light-dark(#d9461f,#ff7a52);
+--s1:light-dark(#e6f4ea,#13281c);--s2:light-dark(#fff4d4,#2e2612);--s3:light-dark(#fde2d8,#3a1d17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:12px}h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.step{display:inline-block;background:var(--y);color:#15171a;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:18px;margin-top:14px}
+.stamp{border:3px solid var(--bad);border-radius:10px;padding:16px 18px}
+.stamp b{display:block;font-family:"Barlow Condensed";font-size:26px;line-height:1.1;color:var(--bad);margin-bottom:6px}
+.stamp p{margin:0;font-size:15.5px}
+.wall{background:light-dark(#eceef0,#0c0d0f)}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.f{font:500 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.f[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mx{display:grid;grid-template-columns:2.2em repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(120px,auto)) 2em;gap:6px}
+.ax{font-size:13px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.ax.y{writing-mode:vertical-rl;transform:rotate(180deg)}
+.cell{border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.chip{font:600 14px Barlow,sans-serif;min-height:44px;padding:4px 10px;border-radius:8px;border:2px solid transparent;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;line-height:1.15;max-width:100%}
+.chip[aria-pressed=true]{border-color:var(--ink)}
+.chip.dim{opacity:.25}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.card{background:var(--bg);border-radius:12px;padding:18px 20px;position:sticky;top:12px}
+.card h3{font-size:28px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--panel);color:var(--mut)}
+.card dl{margin:0;display:grid;gap:10px}
+.card dt{font-weight:600;font-size:14px;color:var(--mut)}
+.card dd{margin:2px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.ctl{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.ctl label{font-size:15.5px}.ctl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--y);height:44px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.big div{background:var(--bg);border-radius:8px;padding:10px 12px}
+.big b{display:block;font-family:"Barlow Condensed";font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.big span{font-size:13.5px;color:var(--mut)}
+svg text{font:600 13px Barlow,sans-serif}
+.gate{background:var(--ink);color:var(--bg)}
+.gate ol{margin:0 0 14px;padding-left:22px;columns:2;column-gap:40px}
+.gate li{margin-bottom:6px;break-inside:avoid}
+.gate a{color:var(--y)}
+.gate .small{color:#b9c0c7}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.gate code{background:#2b3036;color:#eef0f2}
+.small{font-size:14px;color:var(--mut)}
+.q{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.q p{font-weight:600}.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q button{font:500 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.q button.ok{background:#2e9e57;color:#fff;border-color:#2e9e57}.q button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fb{margin-top:10px;font-size:15.5px;color:var(--mut);min-height:1.4em}
+@media(max-width:860px){.top,.wgrid,.two{grid-template-columns:minmax(0,1fr)}.card{position:static}.gate ol{columns:1}}
+@media(max-width:600px){.mx{grid-template-columns:1.6em repeat(3,minmax(0,1fr))}.chip{font-size:12.5px;padding:4px 6px}.ctl{grid-template-columns:minmax(0,1fr) 5.5em}.ctl input{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <span class="step">Task 7 of 7: technical risks and how we handle them</span>
+   <h1>The quietest risks are the worst: wrong numbers that look right</h1>
+   <p class="lede">A crash is easy to spot. A count that's 4% low because two touching cartons merged, a speed that's 25% high because the boxes are tall, or a belt reading of "0" on a plain belt all look perfectly normal on a dashboard. Each of the 15 risks below has an <b>early warning sign</b> the system can watch for, and is tied to the roadmap phase that tests it.</p>
+  </div>
+  <div class="stamp">
+   <b>Top three: touching cartons, box-height parallax, plain belt</b>
+   <p>All three give wrong numbers with no error message. Each gets its own test clip and a built-in check, so the problem shows up as a flag, not a silently wrong figure.</p>
+  </div>
+ </div>
+</header>
+
+<section class="band wall">
+ <div class="wrap wgrid">
+  <div>
+   <h2>The hazard board: click a risk</h2>
+   <div class="filters" id="filters"></div>
+   <div class="mx" id="mx"></div>
+   <p class="small" style="margin-top:8px"><b>Rows: impact (high at top). Columns: likelihood (high at right).</b> Likelihood and impact are my judgement from Tasks 1–6, before any real footage. The board gets re-scored after Phase 1.</p>
+  </div>
+  <div class="card" id="card" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Risk up close: tall boxes look faster</h2>
+   <p>The homography maps pixels onto the <b>belt surface</b>. A carton's top face sits higher, nearer the camera, so it looks bigger and appears to move faster. For a camera straight above the belt, the speed is overstated by camera height ÷ (camera height − box height).</p>
+   <div class="ctl"><label for="H">Camera height</label><input type="range" id="H" min="0.6" max="4" step="0.05" value="1.5"><output id="Ho"></output></div>
+   <div class="ctl"><label for="h">Box height</label><input type="range" id="h" min="0" max="0.5" step="0.01" value="0.3"><output id="ho"></output></div>
+   <div class="big"><div><b id="over"></b><span>speed overstated</span></div><div><b id="rd"></b><span>a true 0.50 m/s reads as</span></div></div>
+   <p class="small" style="margin-top:10px">Fixes: with an angled camera, track the mask edge where the carton <b>touches the belt</b>. Straight overhead, that edge is hidden, so mount the camera higher or correct with a known or measured box height. Phase 4's ground truth uses boxes of two heights to prove it.</p>
+  </div>
+  <div><svg id="px" viewBox="0 0 420 300" role="img" aria-label="Camera above a belt, with a box whose top face is closer to the camera"></svg></div>
+ </div>
+</section>
+
+<section class="band gate">
+ <div class="wrap">
+  <h2>Approval gate: the whole plan, in one place</h2>
+  <ol>
+   <li><a href="https://claude.ai/artifact/7mNMVfAnrB8uGFR4ufZapH">Datasets</a>: no public set has track IDs or belt speed, so we film our own</li>
+   <li><a href="https://claude.ai/artifact/NUHcrGAt2vEiuK3QWVu4nf">Model</a>: YOLO26s-seg, with YOLO11s-seg as a baseline; RT-DETR dropped</li>
+   <li><a href="https://claude.ai/artifact/QaQW7kXH2seArTD7eEixJf">Tracker</a>: BoT-SORT with GMC and ReID off, vs ByteTrack, FastTracker and OC-SORT</li>
+   <li><a href="https://claude.ai/artifact/H7sLwXrMvkUbigk5nn1zTX">Belt speed</a>: LK + phase correlation, confidence-gated, NO READING instead of a false 0</li>
+   <li><a href="https://claude.ai/artifact/8WaM1YC6VbW1uaiZLnc6Ux">Stack</a>: worker + SQLite/CSV + Streamlit, Python 3.12 on the M4</li>
+   <li><a href="https://claude.ai/artifact/X2xkoNHDVey1c729afGp44">Roadmap</a>: 8 gated phases, about 17–24 days</li>
+   <li>Risks: this page</li>
+  </ol>
+  <p>If you approve, Phase 0 begins: a Python 3.12 environment in <code>conveyor-monitoring/</code> and a smoke test of PyTorch on the M4 GPU, YOLO26s-seg and OpenCV, with measured FPS. Nothing beyond Phase 0 starts without showing you its result.</p>
+  <p class="small">Status: planning complete. No pipeline code has been written; the only code so far is the Task 4 experiment.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap"><h2>Check yourself</h2><div id="quiz"></div></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// l,i: 1 low .. 3 high
+const R=[
+{t:'Touching cartons merge',c:'Detection',l:3,i:3,ph:'2, 3',warn:'Count below the hand count on the touching-carton clip; a mask about 2× the median carton area.',pre:'Segmentation masks, NMS-free YOLO26, lots of touching pairs in the labels.',resp:'Flag any mask whose area is ≥ 1.8× the running median as "possible merge". Try splitting it along the narrowest waist of the mask (distance transform), and report how often this fires.'},
+{t:'Box-height parallax',c:'Speed',l:3,i:2,ph:'4',warn:'Tall and short boxes on the same belt show different speeds.',pre:'Camera as high and as straight overhead as possible.',resp:'With an angled camera, measure the mask edge where the carton meets the belt. Straight overhead, that edge is hidden under the top face, so correct for box height or mount the camera higher. Test with two box heights. See the calculator below.'},
+{t:'Plain belt reads "0"',c:'Speed',l:2,i:3,ph:'4',warn:'LK point spread above 0.2 px, phase response below 0.3 (Task 4).',pre:'Tape stripes and ArUco markers on the belt edge.',resp:'Report NO READING (NULL in the database), never 0 or a stale value. The dashboard shows a gap and the reason.'},
+{t:'ID switches',c:'Tracking',l:2,i:3,ph:'3',warn:'IDSW > 0 in TrackEval; a track that is born mid-belt instead of at the entry edge.',pre:'Count by line crossing per track (not by number of IDs), tuned track_buffer.',resp:'Compare four trackers on our clips; FastTracker is built for heavy overlap.'},
+{t:'Dropped frames break dt',c:'Speed',l:2,i:3,ph:'5, 6',warn:'Gaps in frame timestamps; speed jumps when CPU load rises.',pre:'Compute speed from each frame\'s real timestamp, never from frame count ÷ nominal FPS.',resp:'Log the time between frames; skip a speed sample when the gap is > 2× normal.'},
+{t:'Motion blur',c:'Detection',l:2,i:2,ph:'1, 2',warn:'Masks smear along the belt; LK spread rises at high speed only.',pre:'Lock the phone\'s exposure with a short shutter (≤ 1/500 s) and plenty of light.',resp:'Record the maximum belt speed where accuracy still holds, and state it as a limit.'},
+{t:'Lighting changes',c:'Detection',l:2,i:2,ph:'1, 2',warn:'Confidence drops when a light switches; shadows detected as items.',pre:'Brightness and colour augmentation in training; one clip with a light change.',resp:'Phase correlation is less sensitive to overall brightness than LK; it carries the reading during the change.'},
+{t:'Camera shake',c:'Speed',l:1,i:2,ph:'4',warn:'The fixed, non-belt background appears to move.',pre:'Rigid mount, not handheld.',resp:'Measure the shake on a non-belt background region and subtract it. That\'s the correct use of motion compensation (Task 3).'},
+{t:'Calibration drift',c:'Speed',l:2,i:3,ph:'4, 5',warn:'A known-size ArUco marker measures off by > 2%.',pre:'Calibrate per camera position; save the file with the run.',resp:'Check the ArUco marker at each run start; refuse to report speeds if the check fails.'},
+{t:'Too little training data',c:'Project',l:2,i:2,ph:'1, 2',warn:'Train accuracy high, test-clip accuracy much lower.',pre:'Split by clip; pre-train on public data (Task 1), fine-tune on ours.',resp:'Model-assisted labelling in CVAT to add frames from the worst-scoring clips.'},
+{t:'M4 too slow',c:'System',l:1,i:2,ph:'0',warn:'Phase 0 FPS below about 10 at 640 px.',pre:'Measure first; accuracy matters more than FPS (brief).',resp:'Smaller input size, process every 2nd frame for detection, or try a CoreML export. All are measured, not assumed.'},
+{t:'Library breakage',c:'System',l:2,i:1,ph:'0',warn:'Smoke test fails after an install.',pre:'Pinned requirements.lock, Python 3.12.',resp:'Fallbacks: OpenCV 4.13.0.92, CPU instead of MPS.'},
+{t:'Stream drops',c:'System',l:2,i:2,ph:'6',warn:'Read failures; frozen frame on the dashboard.',pre:'Prerecorded first; RTSP only in Phase 6.',resp:'Auto-reconnect with backoff; mark the gap in the database rather than inventing data.'},
+{t:'Labelling takes too long',c:'Project',l:3,i:2,ph:'1',warn:'Fewer than 100 frames labelled after a day.',pre:'Label with model pre-labels; few classes (one: item).',resp:'Cut tracking ground truth to 3 short clips; keep the touching-carton clip whatever happens.'},
+{t:'Licences',c:'Project',l:1,i:1,ph:'7',warn:'—',pre:'Ultralytics is AGPL-3.0 and some datasets are non-commercial: fine for an open, unpaid demo.',resp:'List every licence in the README; for any commercial use, swap in our own data and a licensed model.'}];
+const cats=['All',...new Set(R.map(r=>r.c))];let cat='All',cur=0;
+$('filters').innerHTML=cats.map(c=>`<button class="f" data-c="${c}" aria-pressed="${c==='All'}">${c}</button>`).join('');
+const sev=(l,i)=>l*i>=6?'var(--s3)':l*i>=3?'var(--s2)':'var(--s1)';
+const draw=()=>{let h='';const lab=['','Low','Med','High'];
+ for(let i=3;i>=1;i--){h+=`<div class="ax y">${lab[i]}</div>`;for(let l=1;l<=3;l++){h+=`<div class="cell" style="background:${sev(l,i)}">${R.map((r,k)=>r.l===l&&r.i===i?`<button class="chip${cat!=='All'&&r.c!==cat?' dim':''}" data-k="${k}" aria-pressed="${k===cur}">${r.t}</button>`:'').join('')}</div>`}}
+ h+=`<div></div>${[1,2,3].map(l=>`<div class="ax">${lab[l]}</div>`).join('')}`;
+ $('mx').innerHTML=h;$('mx').setAttribute('aria-label','Impact (rows, high at top) by likelihood (columns)')};
+const card=()=>{const r=R[cur];$('card').innerHTML=`<h3>${r.t}</h3><div class="tags"><span class="tag">${r.c}</span><span class="tag">Likelihood: ${['','low','medium','high'][r.l]}</span><span class="tag">Impact: ${['','low','medium','high'][r.i]}</span><span class="tag">Tested in phase ${r.ph}</span></div><dl><dt>Early warning sign</dt><dd>${r.warn}</dd><dt>Prevention</dt><dd>${r.pre}</dd><dt>If it happens</dt><dd>${r.resp}</dd></dl>`};
+$('mx').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=+b.dataset.k;draw();card()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('.f');if(!b)return;cat=b.dataset.c;document.querySelectorAll('.f').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const first=R.findIndex(r=>cat==='All'||r.c===cat);if(cat!=='All'&&R[cur].c!==cat)cur=first;draw();card()});
+draw();card();
+// parallax
+const px=()=>{const H=+$('H').value,h=Math.min(+$('h').value,H-0.1),f=H/(H-h);
+ $('Ho').textContent=H.toFixed(2)+' m';$('ho').textContent=(h*100).toFixed(0)+' cm';
+ $('over').textContent='+'+((f-1)*100).toFixed(1)+'%';$('rd').textContent=(0.5*f).toFixed(2)+' m/s';
+ const top=24,base=262,sc=(base-top)/4,cy=base-H*sc,bh=h*sc,bx=250,bw=90;
+ $('px').innerHTML=`<rect x="20" y="${base}" width="380" height="14" rx="3" fill="#5b6067"/>
+ <rect x="190" y="${cy-14}" width="40" height="22" rx="4" fill="#ffc400"/><text x="238" y="${cy+2}" fill="currentColor">camera</text>
+ <line x1="210" y1="${cy+8}" x2="${bx}" y2="${base}" stroke="#9ba4ad" stroke-dasharray="4 4"/>
+ <line x1="210" y1="${cy+8}" x2="${bx+bw}" y2="${base}" stroke="#9ba4ad" stroke-dasharray="4 4"/>
+ <rect x="${bx}" y="${base-bh}" width="${bw}" height="${bh}" fill="#c8935a"/>
+ <line x1="${bx}" y1="${base-bh}" x2="${bx+bw}" y2="${base-bh}" stroke="#ff7a52" stroke-width="3"/>
+ <line x1="${bx}" y1="${base}" x2="${bx+bw}" y2="${base}" stroke="#3fd39a" stroke-width="3"/>
+ <text x="${bx-6}" y="${base-bh-8}" fill="#ff7a52" text-anchor="end">top face: looks faster</text>
+ <text x="22" y="${base-6}" fill="#3fd39a">belt contact: true speed</text>
+ <text x="24" y="20" fill="currentColor">camera ${H.toFixed(2)} m above belt</text>`;$('px').style.color='var(--ink)'};
+['H','h'].forEach(k=>$(k).addEventListener('input',px));px();
+const Q=[
+{q:"A mask is twice the usual carton area. What should the system do?",o:["Count it as one carton","Flag a possible merge, try to split it, and report how often that happens","Delete it"],a:1,w:"Merged touching cartons are the commonest silent undercount. A size check turns a hidden error into a visible flag, and the report says how often it fired."},
+{q:"Camera 1.5 m above the belt, boxes 30 cm tall, speed measured on the top face. What's the error?",o:["None","About +25%","About −25%"],a:1,w:"1.5 ÷ (1.5 − 0.3) = 1.25. The top face is nearer the camera, so it looks bigger and faster. Fix it by tracking the belt-contact edge (angled camera), mounting higher, or correcting for box height."},
+{q:"A stream drops 3 frames. Speed is computed as Δposition × 15 fps. What goes wrong?",o:["Nothing","The real time gap was 4 frames long, so the speed reads about 4× too high for that sample","The count changes"],a:1,w:"Use each frame's actual timestamp for Δt. Never assume a constant FPS on a live stream."}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button id="q${i}o${j}" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,x=Q[i];b.parentElement.querySelectorAll('button').forEach(t=>t.classList.remove('ok','bad'));b.classList.add(j===x.a?'ok':'bad');$('fb'+i).textContent=(j===x.a?'Right. ':'Not quite. ')+x.w;});
+}
+</script>
+</body>
+</html>

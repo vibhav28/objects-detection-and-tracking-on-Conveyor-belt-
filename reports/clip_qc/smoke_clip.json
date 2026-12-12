@@ -1,0 +1,22 @@
+{
+ "file": "runs/smoke_clip.mp4",
+ "width": 1110,
+ "height": 1080,
+ "fps_nominal": 15.0,
+ "frames_read": 45,
+ "seconds": 3.0,
+ "timestamps": {
+  "n": 45,
+  "median_dt_ms": 66.667,
+  "cv": 0.0,
+  "gaps": 0,
+  "max_gap_ms": 66.667,
+  "monotonic": true
+ },
+ "sharpness_median": 1985.6,
+ "brightness_median": 99.2,
+ "flags": [
+  "low_fps: 15.0 < 15.0",
+  "short: 3.0 s < 20.0"
+ ]
+}

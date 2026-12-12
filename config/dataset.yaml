@@ -1,0 +1,27 @@
+# Training dataset build (tools/build_dataset.py). All paths are relative to the project root.
+name: conveyor_v1
+out_dir: data/datasets/conveyor_v1
+seed: 42
+classes: [Box, Hand, Person]          # ids match the boxes-on-conv export
+
+boxes_on_conv:                        # main set: train + val + test (test is ONLY this set)
+  root: data/raw/boxes_on_conv/export_seg
+  subsets: [train, valid, test]       # Roboflow's own (random) split, ignored: we re-split by time
+  frame_regex: '_MP4-(\d+)_jpg'       # frame index inside the single source video
+  block_size: 30                      # consecutive frame indices per time block
+  split_blocks: {train: 14, val: 3, test: 3}   # blocks per split (~70/15/15 of 20 blocks)
+  gap: 5                              # frames dropped at each split boundary (from the lower-priority side)
+  balance_class: 0                    # choose the block assignment so val/test get ~their share of Box instances
+  balance_tries: 2000                 # seeded candidate assignments tried (deterministic)
+  max_train_copies: 3                # augmented copies kept per train frame
+  border_black_level: 8               # pixel value below which a pixel counts as rotation border
+
+oscd:                                 # extra train-only cartons (touching/stacked). CC BY-NC-SA 4.0
+  root: data/raw/oscd/coco_carton/oneclass_carton
+  annotations: annotations/instances_train2017.json
+  images: images/train2017
+  n_images: 2500
+  class_id: 0                         # Carton -> Box
+  max_instances: 60                   # skip extremely crowded walls of cartons
+  min_area_frac: 0.0005               # drop tiny instances (fraction of image area)
+  ablation_subset: 1000               # extra train view: boxes-on-conv + this many OSCD images (Phase 2 plan A)

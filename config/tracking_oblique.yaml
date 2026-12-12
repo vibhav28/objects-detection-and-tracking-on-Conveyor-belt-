@@ -1,0 +1,51 @@
+# Phase 3 settings for an oblique camera (the real Pexels clips): only the counter block differs from tracking.yaml.
+detector:
+  weights: models/conveyor-y26s-seg-oscd.pt   # Phase 2 pick (copy of runs/phase2/y26_oscd/weights/best.pt)
+  imgsz: 640
+  conf: 0.1            # same as Ultralytics model.track(): trackers need the low-score boxes
+  classes: [0]         # Box only; hands and people are never counted
+  device: auto            # cuda, else mps (Apple GPU), else cpu
+
+track_buffer_s: 1.5    # how long a lost track can be re-found; converted to frames with the clip's FPS
+
+# Trackers compared. `base` is a YAML file; other keys override it.
+# Library defaults are kept except track_buffer (above) and camera-motion compensation (off unless named).
+trackers:
+  botsort:     {base: config/botsort.yaml}                              # primary (brief names it)
+  botsort_gmc: {base: config/botsort.yaml, gmc_method: sparseOptFlow}   # tests the "GMC hurts on a belt" claim
+  bytetrack:   {base: "ultralytics:bytetrack.yaml"}
+  ocsort:      {base: "ultralytics:ocsort.yaml"}
+  fasttrack:   {base: "ultralytics:fasttrack.yaml"}
+  # Best of 108 settings tried by tools/tune_tracker.py on the separate tuning clips (runs/phase3/tune_results.json).
+  # Raising the thresholds to 0.35 drops the low-confidence half-carton boxes that caused double/false counts.
+  botsort_tuned: {base: config/botsort.yaml, track_high_thresh: 0.35, new_track_thresh: 0.35, match_thresh: 0.9}
+
+counter:
+  point: bottom        # oblique camera: the base of the box is on the belt
+  dead_band_px: 10
+  margin_frac: 0.1    # oblique view: a box's lowest point can sit just outside the belt edge in the image
+
+eval:
+  out_dir: runs/phase3
+  data_root: data/synthetic            # test clips: scored, never tuned on
+  clips: [s01_slow_spaced, s02_fast_spaced, s03_slow_touching, s04_fast_touching_light,
+          s05_speed_changes, s06_slip, s07_plain_belt, s08_tilted_two_heights]
+  iou: 0.5
+  min_visible_frac: 0.5   # GT cartons less than half in view are ignore regions (MOT17 style)
+  touching_clips: [s03_slow_touching, s04_fast_touching_light]
+  trackeval: true          # also score with official TrackEval (HOTA, CLEAR, Identity) as a cross-check
+
+tune:                                  # tools/tune_tracker.py: grid search on SEPARATE clips
+  data_root: data/synthetic_tune       # made by config/synthetic_tune.yaml (seed 1001, split val)
+  clips: [t01_touching_mid, t02_touching_dim, t03_spaced_tilt, t04_touching_stop]
+  tracker: botsort
+  grid:
+    track_high_thresh: [0.25, 0.35, 0.45]
+    new_track_thresh: [0.25, 0.35, 0.45, 0.55]
+    match_thresh: [0.7, 0.8, 0.9]
+    track_buffer_s: [1.0, 1.5, 3.0]
+
+gate:                     # roadmap Phase 3 exit test
+  idf1: 0.90
+  count_error: 0.05
+  double_counts_touching: 0

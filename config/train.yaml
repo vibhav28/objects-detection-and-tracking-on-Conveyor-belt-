@@ -1,0 +1,36 @@
+# Phase 2 detector fine-tuning (tools/train.py). Every run uses the same `train` settings.
+project: runs/phase2                  # explicit, so the global Ultralytics runs_dir is never used
+
+models:
+  yolo26s: models/yolo26s-seg.pt      # primary (NMS-free)
+  yolo11s: models/yolo11s-seg.pt      # baseline named in the brief
+
+datasets:
+  boc_only: data/datasets/conveyor_v1/data_boc_only.yaml        # boxes-on-conv only (992 images)
+  boc_oscd1000: data/datasets/conveyor_v1/data_boc_oscd1000.yaml  # + 1,000 OSCD images (1,992)
+  full: data/datasets/conveyor_v1/data.yaml                     # + 2,500 OSCD (3,492): too slow on the M4, kept for a cloud GPU
+
+# Plan A (approved 2026-12-11): ~8 h on the M4.
+# Stage 1: same data, same settings, YOLO26 vs YOLO11. Stage 2: the stage-1 winner with OSCD added.
+# Stage 1 had no clear winner (see reports/phase2.md), so stage 2 trains both models (user decision, 2026-12-11).
+runs:                                 # name: {model, data, optional overrides of `train`}
+  y26_boc: {model: yolo26s, data: boc_only}
+  y11_boc: {model: yolo11s, data: boc_only}
+  y26_oscd: {model: yolo26s, data: boc_oscd1000, epochs: 20, batch: 4}   # batch 8 swapped (4.9 s/it): OSCD images hold up to 60 masks
+  y11_oscd: {model: yolo11s, data: boc_oscd1000, epochs: 20, batch: 4}
+
+train:                                # passed straight to ultralytics model.train()
+  epochs: 30
+  patience: 10                        # stop early if val fitness stalls
+  imgsz: 640
+  batch: 8                            # 16 pushed the 16 GB Mac into swap (25 s/batch); effective batch stays 64 via accumulation
+  device: mps
+  workers: 4
+  seed: 0
+  deterministic: true
+  optimizer: auto
+  close_mosaic: 10
+  flipud: 0.5                         # overhead camera: a vertical flip is a valid view
+  fliplr: 0.5
+  plots: false                        # plots would download a font file; our own report makes the figures
+  verbose: false

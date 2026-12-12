@@ -1,0 +1,32 @@
+# Tuning clips for Phase 3 tracker settings. NEVER used for scoring: the exit test is scored on
+# config/synthetic.yaml's test clips. Different seed and different settings from every test clip,
+# so tuned values can't simply memorise the test videos.
+out_dir: data/synthetic_tune
+seed: 1001
+split: val
+
+defaults:
+  fps: 30
+  size: [1280, 720]
+  duration_s: 30
+  exposure_s: 0.008
+  count_line_x: 0.0
+  camera: {height_m: 1.6, tilt_deg: 0, tilt_axis: along, hfov_deg: 75}
+  belt: {width_m: 0.6, texture: modular, edge_markers: true, marker_side_mm: 50, marker_spacing_m: 0.30}
+  speed_profile: [[0, 0.5]]
+  light: {gain: [[0, 1.0]], noise_sigma: 2.0}
+  objects:
+    slip: 1.0
+    spacing_m: [0.35, 0.9]
+    touching_prob: 0.0
+    group_size: [2, 3]
+    heights_m: [0.15, 0.30]
+    length_m: [0.20, 0.38]
+    width_m: [0.16, 0.34]
+    yaw_deg: 8
+
+clips:
+  t01_touching_mid:   {speed_profile: [[0, 0.50]], objects: {touching_prob: 0.7, spacing_m: [0.3, 0.6]}}
+  t02_touching_dim:   {speed_profile: [[0, 0.65]], objects: {touching_prob: 0.6}, light: {gain: [[0, 0.7]], noise_sigma: 3.0}}
+  t03_spaced_tilt:    {speed_profile: [[0, 0.40]], camera: {tilt_deg: 15}}
+  t04_touching_stop:  {speed_profile: [[0, 0.40], [10, 0.40], [11, 0.0], [13, 0.0], [14, 0.60]], objects: {touching_prob: 0.5}}

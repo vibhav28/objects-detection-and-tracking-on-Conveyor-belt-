@@ -1,0 +1,56 @@
+# Synthetic belt videos with exact ground truth (tools/make_synthetic.py).
+# Each clip mirrors one clip of docs/phase1-shooting-guide.md. Values in `clips` override `defaults`.
+out_dir: data/synthetic
+seed: 7
+
+defaults:
+  fps: 30
+  size: [1280, 720]
+  duration_s: 30
+  exposure_s: 0.008                  # 1/125 s shutter -> motion blur length = speed * exposure
+  count_line_x: 0.0                  # metres along the belt; X = 0 is under the camera
+  camera: {height_m: 1.6, tilt_deg: 0, tilt_axis: along, hfov_deg: 75}
+  belt:
+    width_m: 0.6
+    texture: modular                 # modular | plain
+    edge_markers: true               # DICT_4X4_50 ids 0-11 along one edge, like the printed sheet
+    marker_side_mm: 50
+    marker_spacing_m: 0.30
+  speed_profile: [[0, 0.5]]          # [t_s, belt speed m/s] keyframes, linear in between
+  light: {gain: [[0, 1.0]], noise_sigma: 2.0}
+  objects:
+    slip: 1.0                        # carton speed / belt speed
+    spacing_m: [0.35, 0.9]           # gap between separate cartons
+    touching_prob: 0.0               # chance a new group is 2-3 touching cartons
+    group_size: [2, 3]
+    heights_m: [0.15, 0.30]          # two heights, for the parallax test
+    length_m: [0.20, 0.38]
+    width_m: [0.16, 0.34]
+    yaw_deg: 8
+
+clips:
+  s01_slow_spaced:   {speed_profile: [[0, 0.30]]}
+  s02_fast_spaced:   {speed_profile: [[0, 0.80]]}
+  s03_slow_touching: {speed_profile: [[0, 0.30]], objects: {touching_prob: 0.7, spacing_m: [0.3, 0.6]}}
+  s04_fast_touching_light:            # one light switched off mid-clip
+    speed_profile: [[0, 0.80]]
+    objects: {touching_prob: 0.6}
+    light: {gain: [[0, 1.0], [14, 1.0], [14.5, 0.55]], noise_sigma: 3.0}
+  s05_speed_changes:                  # ramp up, stop for 3 s, restart: belt-speed tracking and stop handling
+    speed_profile: [[0, 0.30], [8, 0.30], [10, 0.80], [16, 0.80], [17, 0.0], [20, 0.0], [21, 0.50]]
+  s06_slip:                           # cartons slide: their speed must differ from the belt's
+    speed_profile: [[0, 0.60]]
+    objects: {slip: 0.85}
+  s07_plain_belt:                     # no texture: belt speed must be NO READING (null), never a guess
+    speed_profile: [[0, 0.50]]
+    belt: {texture: plain, edge_markers: false}
+  s08_tilted_two_heights:             # perspective + two carton heights: parallax test
+    speed_profile: [[0, 0.50]]
+    camera: {tilt_deg: 25}
+
+calibration:                          # belt stopped, 150 mm marker id 20 flat on the belt (like calib_A.mp4)
+  clip_id: calib_synth
+  duration_s: 5
+  speed_profile: [[0, 0.0]]
+  objects: {none: true}
+  flat_markers: [{id: 20, side_mm: 150, x: 0.0, y: 0.0}]

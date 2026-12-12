@@ -1,0 +1,22 @@
+# Phase 2 detector evaluation (tools/eval_detector.py)
+runs_dir: runs/phase2
+dataset: data/datasets/conveyor_v1/data.yaml    # val/test are identical in every dataset view
+box_class: 0
+imgsz: 640
+device: mps
+conf: 0.25                 # deployment threshold for recall / merge counts (mAP uses Ultralytics' own sweep)
+iou_match: 0.5
+touch_px: 4                # GT masks closer than this (px, at 640) count as touching
+merge_ioa: 0.5             # one prediction covering >= 50% of both cartons of a pair = a merge
+synthetic:
+  clips: [s01_slow_spaced, s02_fast_spaced, s03_slow_touching, s04_fast_touching_light, s08_tilted_two_heights]
+  frame_step: 10
+  min_visible_frac: 0.98   # only cartons fully inside the frame
+fps:
+  clip: data/synthetic/s04_fast_touching_light/video.mp4
+  tracker: config/botsort.yaml
+  warmup: 10
+  frames: 300
+gate:                      # roadmap Phase 2 exit test
+  mask_map50: 0.85
+  touching_recall: 0.95

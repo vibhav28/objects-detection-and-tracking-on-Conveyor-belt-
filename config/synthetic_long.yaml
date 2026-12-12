@@ -1,0 +1,31 @@
+# Phase 5 exit test: one 10-minute clip run end to end through the worker and the dashboard.
+# Tilted camera (the Phase 4 recommendation), same camera as config/calib/synth_tilt25.json.
+# It mixes what the short clips test one at a time: slow and fast belt, a stop and restart,
+# spaced and touching cartons, two heights, and a light drop and recovery.
+out_dir: data/synthetic_long
+seed: 3001
+split: robustness           # held out: never used for training or tuning
+
+defaults:
+  fps: 30
+  size: [1280, 720]
+  duration_s: 600
+  exposure_s: 0.008
+  count_line_x: 0.0
+  camera: {height_m: 1.6, tilt_deg: 25, tilt_axis: along, hfov_deg: 75}
+  belt: {width_m: 0.6, texture: modular, edge_markers: true, marker_side_mm: 50, marker_spacing_m: 0.30}
+  speed_profile: [[0, 0.30], [120, 0.30], [125, 0.80], [240, 0.80], [242, 0.0], [262, 0.0],
+                  [265, 0.50], [420, 0.50], [425, 0.30], [600, 0.30]]
+  light: {gain: [[0, 1.0], [300, 1.0], [300.5, 0.6], [360, 0.6], [360.5, 1.0]], noise_sigma: 2.5}
+  objects:
+    slip: 1.0
+    spacing_m: [0.3, 0.9]
+    touching_prob: 0.4
+    group_size: [2, 3]
+    heights_m: [0.15, 0.30]
+    length_m: [0.20, 0.38]
+    width_m: [0.16, 0.34]
+    yaw_deg: 8
+
+clips:
+  l01_ten_minutes: {}

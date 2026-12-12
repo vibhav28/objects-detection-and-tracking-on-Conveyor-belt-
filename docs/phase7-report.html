@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 7: What a Reviewer Reads</title>
+<meta name="claude:search" content="Phase 7 of a conveyor belt monitoring project: a teaching page on packaging the work for a reviewer. It shows the scoreboard of every phase's exit test with passes and failures, how a fresh clone was used to prove the README reproduces a result exactly, the four problems that test exposed, and the demo video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eef0f2);--mut:light-dark(#555d66,#9ba4ad);--line:light-dark(#e2e5e8,#2b3036);--panel:light-dark(#f5f6f7,#1a1d20);--y:#ffc400;--ok:light-dark(#11804f,#3fd39a);--bad:light-dark(#d9461f,#ff7a52);--hold:light-dark(#7a6a00,#ffd84d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:12px}h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.step{display:inline-block;background:var(--y);color:#15171a;font-weight:600;padding:2px 10px;border-radius:4px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:18px;margin-top:14px}
+.stamp{border:3px solid var(--ok);border-radius:10px;padding:16px 18px}
+.stamp b{display:block;font-family:"Barlow Condensed";font-size:26px;line-height:1.1;color:var(--ok);margin-bottom:6px}
+.stamp p{margin:0;font-size:15.5px}
+.alt{background:var(--panel)}
+.board{display:grid;gap:8px}
+.ph{display:grid;grid-template-columns:150px minmax(0,1fr) 120px;gap:14px;align-items:center;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.ph[aria-expanded=true]{border-color:var(--ink)}
+.ph .n{font-family:"Barlow Condensed";font-size:20px;font-weight:700}
+.ph .v{font-weight:600;text-align:right}
+.v.pass{color:var(--ok)}.v.part{color:var(--hold)}.v.fail{color:var(--bad)}
+.detail{display:none;padding:4px 16px 12px;font-size:15.5px;color:var(--mut)}
+.detail.open{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font:500 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:8px}
+.card{background:var(--bg);border-radius:10px;padding:16px 18px;border:1.5px solid var(--line)}
+.card .n{font-family:"Barlow Condensed";font-size:28px;color:var(--y);line-height:1}
+.card p{font-size:15.5px;margin:0}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+video{width:100%;border-radius:10px;background:#000;display:block}
+.quiz .q{background:var(--panel);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.quiz .fb{margin-top:8px;font-size:15px;min-height:1.4em}
+.lab{font-size:14px;color:var(--mut)}
+@media (max-width:800px){.top{grid-template-columns:1fr}.ph{grid-template-columns:1fr;gap:4px}.ph .v{text-align:left}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap top">
+  <div>
+    <span class="step">Phase 7 · Report</span>
+    <h1>What a reviewer reads first</h1>
+    <p class="lede">The work is only as good as someone else's ability to check it. This phase writes the README and the evaluation, makes a demo from the system's own output, and then proves the README works by following it in a clean copy, the way a reviewer would.</p>
+  </div>
+  <div class="stamp">
+    <b>Passed: a clean clone reproduced the numbers exactly</b>
+    <p>16 of 16 counted, every expected speed figure matched, 123 tests passed. Not run: installing packages into a brand-new environment (it downloads from the internet).</p>
+  </div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+  <h2>The scoreboard</h2>
+  <p>Every phase had an exit test written before the work started. Here is how each one ended. A good evaluation shows the failures as plainly as the passes. Click a row for the numbers.</p>
+  <div class="chips" role="group" aria-label="Filter">
+    <button class="chip" data-f="all" aria-pressed="true">All 8</button>
+    <button class="chip" data-f="pass" aria-pressed="false">Passed</button>
+    <button class="chip" data-f="part" aria-pressed="false">Partly passed</button>
+  </div>
+  <div class="board" id="board"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Proving the README works</h2>
+  <p>"It works on my machine" isn't evidence. The test is a clean copy that holds only what a clone would contain, followed step by step.</p>
+  <div class="steps">
+    <div class="card"><div class="n">1</div><h3>Decide what ships</h3><p><code>.gitignore</code> keeps code, configs, tests, reports, the trained weights (23 MB) and the hand-made ground truth. Videos and run outputs stay out: they are rebuilt.</p></div>
+    <div class="card"><div class="n">2</div><h3>Rebuild, don't ship, the test clip</h3><p>The simulated clips come from a seeded renderer. Re-rendering one gave all 900 frames pixel-identical to the original, so a clone can make its own instead of downloading 400 MB.</p></div>
+    <div class="card"><div class="n">3</div><h3>Pin the expected answer</h3><p>The README states exactly what the scorer should print for one clip. The Apple GPU and the CPU give identical numbers, so any reviewer can compare line by line.</p></div>
+    <div class="card"><div class="n">4</div><h3>Follow it in a clone</h3><p>A throwaway repository, cloned into an empty folder. Every command from the README, run there. The first attempt failed four ways: exactly the reason to do this.</p></div>
+  </div>
+  <h3 style="margin-top:26px">What the first attempt caught</h3>
+  <table>
+    <tr><th>Problem</th><th>Would have hit</th><th>Fix</th></tr>
+    <tr><td>Weights lived in <code>runs/</code>, which isn't cloned</td><td>everyone</td><td>copied to <code>models/</code></td></tr>
+    <tr><td><code>device: mps</code> hard-coded</td><td>anyone without a Mac</td><td><code>device: auto</code>: CUDA, Apple GPU, CPU</td></tr>
+    <tr><td>Tests called <code>.venv/bin/python</code> by path</td><td>anyone with another setup</td><td>use the Python running the tests</td></tr>
+    <tr><td>Lock file missing two packages</td><td>everyone, silently: one test would skip</td><td>lock now matches the environment line for line</td></tr>
+  </table>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+  <h2>The demo</h2>
+  <p>Two minutes, captions on screen, no sound. Every frame of footage is the worker's own annotated output, and the dashboard shots are real screenshots taken during a live run.</p>
+  <video controls preload="metadata" src="../reports/demo.mp4"></video>
+  <p class="lab">If the video doesn't play here, open <code>reports/demo.mp4</code> directly.</p>
+</div>
+</section>
+
+<section class="band quiz">
+<div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="q" data-a="1"><b>Why test the README in a clone instead of your own folder?</b>
+    <div class="opts"><button class="chip">It's faster</button><button class="chip">Your folder has files a clone won't, so it hides missing pieces</button><button class="chip">Git requires it</button></div><div class="fb"></div></div>
+  <div class="q" data-a="2"><b>Phase 2 missed its touching-recall target (0.79 against 0.95). What belongs in the evaluation?</b>
+    <div class="opts"><button class="chip">Leave it out: the count still passed</button><button class="chip">Round it up</button><button class="chip">The number, the target, and what it means for counting</button></div><div class="fb"></div></div>
+  <div class="q" data-a="0"><b>Why render the test clip in the clone rather than ship the video?</b>
+    <div class="opts"><button class="chip">The renderer is seeded, so it makes identical frames, and the repo stays small</button><button class="chip">Videos can't go in git</button><button class="chip">It makes the test harder</button></div><div class="fb"></div></div>
+</div>
+</section>
+
+<script>
+const P=[
+ ["0 Environment","Smoke test passes and records FPS","pass","Passed","8 of 8 checks; tracking at 43.4 FPS on an Apple M4."],
+ ["1 Data","Test clips never trained on; each clip has a hand count and belt speed","pass","Passed (simulated)","Enforced by the split tool. Simulated clips carry exact truth. No real belt was filmed; three Pexels clips were counted by hand later."],
+ ["2 Detector","mask mAP50 ≥ 0.85; touching recall ≥ 0.95","part","Half","mAP50 0.990 on real test frames. Touching recall 0.79 on simulated clips: the target was missed. Recorded, and carried into Phase 3."],
+ ["3 Tracking","IDF1 ≥ 0.90 and count error ≤ 5% on every clip; no double counts","part","Partly","Count within 5% on 8 of 8, no double counts. IDF1 ≥ 0.90 on only 5 of 8 (touching and slip clips): missed detections break the tracks."],
+ ["4 Speeds","belt and carton speed within ±5%; plain belt says NO READING","part","Mostly","Belt: 100% within ±5%, plain belt NO READING on all 899 frames. Carton: 99.8% with the tilted camera; 89–100% straight down."],
+ ["5 Storage + UI","10-minute run, no crash; dashboard ≈1 s; totals match the database","pass","Passed","Two 10-minute runs. Dashboard, database, CSV and the worker all agree."],
+ ["6 Live stream","30-minute stream, reconnects after a pulled network, FPS logged","pass","Passed (simulated camera)","4 injected faults, reconnected each time; 99.5% of visible cartons counted. No real camera tested."],
+ ["7 Report","a fresh clone + README reproduces one clip's numbers","pass","Passed","Exact match in a clean clone; 123 tests passed. Fresh package install not run."]];
+const board=document.getElementById('board');
+function render(f){board.innerHTML='';P.forEach((p,i)=>{if(f!=='all'&&p[2]!==f)return;
+  const b=document.createElement('button');b.className='ph';b.setAttribute('aria-expanded','false');
+  b.innerHTML=`<span class="n">${p[0]}</span><span>${p[1]}</span><span class="v ${p[2]}">${p[3]}</span>`;
+  const d=document.createElement('div');d.className='detail';d.textContent=p[4];
+  b.onclick=()=>{const o=d.classList.toggle('open');b.setAttribute('aria-expanded',o)};
+  board.append(b,d);});}
+render('all');
+document.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===c));render(c.dataset.f)});
+const why=["Right: anything sitting in your folder but not in the repository works for you and breaks for them. The clone is the only honest check.",
+ "Right: the reviewer needs the miss, the target and the consequence. Hiding it costs more trust than the miss itself.",
+ "Right: same seed, same frames, and the repository stays small enough to clone quickly."];
+document.querySelectorAll('.quiz .q').forEach((q,qi)=>{const a=+q.dataset.a;q.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  q.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  const fb=q.querySelector('.fb');fb.textContent=i===a?'Correct. '+why[qi]:'Not quite. '+why[qi].replace(/^Right: /,'');fb.style.color=i===a?'var(--ok)':'var(--bad)';});});
+</script>
+</body>
+</html>

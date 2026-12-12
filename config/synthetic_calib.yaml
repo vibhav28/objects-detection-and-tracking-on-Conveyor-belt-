@@ -1,0 +1,28 @@
+# Calibration clips for Phase 4: belt stopped, three 150 mm ArUco markers flat on the belt, centres
+# measured along the belt centre line (as you would with a tape measure). One clip per camera pose used by
+# the test clips: straight down (s01-s07) and tilted 25 deg (s08). Same defaults as config/synthetic.yaml.
+out_dir: data/synthetic_calib
+seed: 2001
+split: calib
+
+defaults:
+  fps: 30
+  size: [1280, 720]
+  duration_s: 2
+  exposure_s: 0.008
+  count_line_x: 0.0
+  camera: {height_m: 1.6, tilt_deg: 0, tilt_axis: along, hfov_deg: 75}
+  belt: {width_m: 0.6, texture: modular, edge_markers: true, marker_side_mm: 50, marker_spacing_m: 0.30}
+  speed_profile: [[0, 0.0]]
+  light: {gain: [[0, 1.0]], noise_sigma: 2.0}
+  objects: {none: true, slip: 1.0}
+  flat_markers:
+    - {id: 20, side_mm: 150, x: -0.45, y: 0.0}
+    - {id: 21, side_mm: 150, x: 0.0, y: 0.0}
+    - {id: 22, side_mm: 150, x: 0.45, y: 0.0}
+
+clips: {}
+
+calibrations:
+  - {clip_id: calib_top}
+  - {clip_id: calib_tilt25, camera: {tilt_deg: 25}}

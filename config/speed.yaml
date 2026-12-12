@@ -1,0 +1,39 @@
+# Phase 4: carton speed and belt speed.
+out_dir: runs/phase4
+tracking_config: config/tracking.yaml
+tracker: botsort_tuned
+clips: [s01_slow_spaced, s02_fast_spaced, s03_slow_touching, s04_fast_touching_light,
+        s05_speed_changes, s06_slip, s07_plain_belt, s08_tilted_two_heights]
+calibration:              # which calibration (tools/calibrate.py output) each clip's camera uses
+  s01_slow_spaced: config/calib/synth_top.json
+  s02_fast_spaced: config/calib/synth_top.json
+  s03_slow_touching: config/calib/synth_top.json
+  s04_fast_touching_light: config/calib/synth_top.json
+  s05_speed_changes: config/calib/synth_top.json
+  s06_slip: config/calib/synth_top.json
+  s07_plain_belt: config/calib/synth_top.json
+  s08_tilted_two_heights: config/calib/synth_tilt25.json
+
+occlusion_gap_m: 0.02    # no sample if another carton's mask comes this close to the near edge (Phase 5)
+foot_margin_m: 0.02       # a carton this close to the camera's foot point gives no sample (straddling)
+carton:                   # conveyor.speed.objects.CartonSpeed
+  window_s: 1.0
+  min_span_s: 0.5
+  min_fill: 0.5
+  max_rms_mm: 4.0
+  min_carton_height_m: 0.10   # shortest carton on the line; switches on the side-face check
+
+belt:                     # conveyor.speed.belt.BeltConfig (Task 4 thresholds)
+  res_m: 0.002
+  x_range_m: [-1.0, 1.0]
+  pad_px: 25
+  lk_min_eig: 0.003
+  lk_max_mad_px: 0.2
+  pc_min_response: 0.3
+  pc_min_texture: 8.0     # band-passed strip std; plain belt 0.3-3.4, marker edge 25-29 (measured, Phase 4)
+  smooth_s: 1.0
+  hold_s: 2.0
+
+stop_below_mps: 0.05      # below this true speed, errors are judged in m/s, not %
+stop_abs_tol_mps: 0.01
+gate_rel: 0.05            # roadmap: within ±5% of ground truth when status is ok

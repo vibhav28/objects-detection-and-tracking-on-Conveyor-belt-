@@ -1,0 +1,17 @@
+# What a clone contains: code, configs, calibrations, tests, reports, teaching pages, the trained weights,
+# and the hand-made ground truth for the real clips. Videos are regenerated (tools/make_synthetic.py)
+# or downloaded (see reports/real_footage.md); run outputs are rebuilt by running the system.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.claude/
+
+runs/
+
+data/*
+!data/real_gt/
+
+models/*
+!models/conveyor-y26s-seg-oscd.pt

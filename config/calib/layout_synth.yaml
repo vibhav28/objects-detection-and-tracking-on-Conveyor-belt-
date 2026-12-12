@@ -1,0 +1,9 @@
+# Where the calibration markers lie on the stopped belt (belt coordinates, metres): X along the belt in its
+# running direction, Y across (+Y = left edge when looking downstream). Each marker's top edge faces +Y.
+# For a real belt: lay the printed 150 mm markers on the belt centre line and measure their centres with a tape.
+markers:
+  20: {x: -0.45, y: 0.0, side_mm: 150}
+  21: {x: 0.0, y: 0.0, side_mm: 150}
+  22: {x: 0.45, y: 0.0, side_mm: 150}
+belt: {width_m: 0.6, y_centre_m: 0.0}
+camera: {hfov_deg: 75}     # lens field of view (synthetic camera); a real camera gives K from a checkerboard
